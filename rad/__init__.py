@@ -11,7 +11,7 @@ from .extensions import (
     cors,
     User
 )
-from .core import auth_bp, post_bp
+from .core import auth_bp, post_bp, calc_bp
 
 
 def create_app(test_config=None):
@@ -37,7 +37,7 @@ def create_app(test_config=None):
         JWT_ACCESS_TOKEN_EXPIRES=timedelta(minutes=15),  # ← reduced to 15 min (standard)
         JWT_REFRESH_TOKEN_EXPIRES=timedelta(days=30),
 
-        SQLALCHEMY_DATABASE_URI='sqlite:///' + os.path.join(app.instance_path, 'flaskr.sqlite'),
+        SQLALCHEMY_DATABASE_URI='sqlite:///' + os.path.join(app.instance_path, 'rad.sqlite'),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
 
@@ -79,11 +79,11 @@ def create_app(test_config=None):
     # connecting the migrate object
     migrate.init_app(app, db)
 
-    # registering auth and posts blueprint
+    # registering authorization, posts and calculation blueprint
     app.register_blueprint(auth_bp)
     app.register_blueprint(post_bp)
+    app.register_blueprint(calc_bp)
 
-    # sample
     # base route link broadcasting in the base page of server
     @app.route('/', methods=['GET'])
     def index():
@@ -107,6 +107,9 @@ def create_app(test_config=None):
                         "update_post": "PUT /posts/<id> (protected)",
                         "delete_post": "DELETE /posts/<id> (protected)",
                         "my_posts": "GET /posts/my (protected)",
+                    },
+                    "calculations": {
+                        "kpi": "POST /kpi (protected)"
                     }
                 },
                 "docs": "Coming soon here too."

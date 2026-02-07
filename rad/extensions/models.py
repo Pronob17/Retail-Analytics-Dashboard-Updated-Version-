@@ -11,6 +11,7 @@ class User(db.Model):
 
     # Links user to their posts
     posts = db.relationship('Post', backref='author', lazy=True)
+    calculations = db.relationship('Calculation', backref='author', lazy=True)
 
 
 class Post(db.Model):
@@ -20,3 +21,12 @@ class Post(db.Model):
     created = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     title = db.Column(db.String(200), nullable=False)
     body = db.Column(db.Text, nullable=False)
+
+
+class Calculation(db.Model):
+    __tablename__ = 'calc'
+    id = db.Column(db.Integer, primary_key=True)
+    author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    # the calculated objects
+

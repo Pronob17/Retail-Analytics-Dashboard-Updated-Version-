@@ -29,12 +29,15 @@ def create_post():
     if not title or not body:
         return jsonify({"error": "title and body required"}), 400
 
+    # creating the new post to the database syntax of Post
     new_post = Post(
         title=title,
         body=body,
-        author=current_user         #<-- thanks to user_lookup_loader
+        author=current_user         # <-- thanks to user_lookup_loader
     )
+    # appending to the database
     db.session.add(new_post)
+    # performing the final commit i.e. saving it to the database
     db.session.commit()
 
     return jsonify({
