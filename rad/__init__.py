@@ -1,8 +1,6 @@
 import os
 from datetime import timedelta
-
 from flask import Flask, jsonify
-
 
 from .extensions import (
     db,
@@ -11,7 +9,11 @@ from .extensions import (
     cors,
     User
 )
-from .core import auth_bp, post_bp, calc_bp
+from .core import (
+    auth_bp,
+    post_bp,
+    calc_bp
+)
 
 
 def create_app(test_config=None):

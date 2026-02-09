@@ -1,13 +1,12 @@
+import os
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
-import pandas as pd
+import json
 
 from ...extensions import db, Calculation
 from .utils import Loader, Cleaner
 from .basic_cal import BasicCalculations
 from .ml_cal import MachineLearningCalculations
-
-
 
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
 
@@ -23,6 +22,7 @@ def kpi():
       "endDate":   "YYYY-MM-DD",
       "transactions": [ { ... }, ... ]
     }
+    :return: json file
     """
     # data is received from the frontend
     data = request.get_json()
@@ -47,6 +47,39 @@ def kpi():
     kpi_result = kpi_calculations.kpi_calculation_func(basic_cleaned_df, start_date, end_date)
 
     return jsonify(kpi_result)
+
+
+@calc_bp.route('/ml', methods=['POST'])
+@jwt_required()
+def ml():
+    """
+    Calculate machine learning operations from transaction data.
+    :return: JSON file
+    """
+    data = request.get_json()
+    transactions = data['transactions']
+
+    # converting the data to proper dataframe by passing the dataset
+    loader = Loader()
+    loaded_df = loader.json_to_df_func(transactions)
+
+    # performing the machine learning specific cleaning
+    cleaner = Cleaner()
+    ml_cleaned_df = cleaner.ml_cleaner_func(loaded_df)
+
+    # creating the machine learning class and performing various functions
+    ml_calculations = MachineLearningCalculations()
+    ml_sales_forecast = ml_calculations.ml_sales_forecasting_func(ml_cleaned_df)
+    ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(ml_cleaned_df)
+    ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(ml_cleaned_df)
+
+    ml_result = {
+        "salesForecast": ml_sales_forecast,
+        "customerSegment": ml_customer_segmentation,
+        "customerLifetimeValue": ml_customer_lifetime_value
+    }
+
+    return jsonify(ml_result)
 
 
 

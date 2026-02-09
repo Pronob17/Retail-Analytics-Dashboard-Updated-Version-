@@ -91,4 +91,8 @@ class BasicCalculations:
             "averageDaysBetweenPurchases": self.average_days_between_purchases
         }
 
+        # rounding off the values to 2 decimal places
+        for key, values in result.items():
+            result[key] = round(values, 2)
+
         return result

@@ -1,6 +1,10 @@
 # utils/cleaner.py
-
 import pandas as pd
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+
+
 
 class Cleaner:
     def __init__(self):
@@ -14,12 +18,9 @@ class Cleaner:
         if 'Date' in df.columns:
             df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
 
-            # Optional: drop rows with invalid dates
-            """invalid = df['Date'].isna().sum()
-            if invalid > 0:
-                print(f"Warning: dropped {invalid} rows with invalid dates")
-                df = df.dropna(subset=['Date'])"""
+        return df
 
-        # Your other cleaning steps here...
+    def ml_cleaner_func(self, df):
+        # some machine learning cleaning operations
 
         return df
