@@ -64,8 +64,14 @@ def register():
 @auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json() or {}
-    username = data.get('username')
-    password = data.get('password')
+
+    try:
+        auth_data = AuthPydantic(**data)
+    except ValidationError as e:
+        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
+
+    username = auth_data.username
+    password = auth_data.password
 
     if not username or not password:
         return jsonify({"error": "Username and Password are required"}), 400
