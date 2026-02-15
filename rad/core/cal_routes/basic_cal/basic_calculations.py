@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 
 
 class BasicCalculations:
@@ -14,6 +13,13 @@ class BasicCalculations:
         self.average_days_between_purchases = "n/a"
 
     def kpi_calculation_func(self, main_df, start_date, end_date):
+        """
+        This function calculates the dataframe and gives kpi as results.
+        :param main_df:
+        :param start_date:
+        :param end_date:
+        :return: result as dictionary
+        """
         # convert to pandas datetime to make sure it's in datetime format
         start_date_pd = pd.to_datetime(start_date)
         end_date_pd = pd.to_datetime(end_date)
@@ -27,49 +33,50 @@ class BasicCalculations:
         # create the filtered dataframe and take the copy to not edit the original df
         filtered_df = main_df[mask].copy()
 
+        # Calculating total sales
         try:
             if 'FinalAmount' in filtered_df.columns:
                 self.total_sales = filtered_df['FinalAmount'].sum()
-            elif 'SellingPrice' in filtered_df.columns and 'Discount' in filtered_df.columns:
-                # Calculate total sales based on SellingPrice and Discount
-                self.total_sales = ((filtered_df['Quantity'] * filtered_df['SellingPrice']) - (
-                        filtered_df['Quantity'] * filtered_df['SellingPrice'] * filtered_df[
-                    'Discount'] / 100).sum()).mean()
+            else:
+                if all(col in filtered_df.columns for col in ['SellingPrice', 'Quantity', 'DiscountPercent']):
+                    line_total = (
+                            filtered_df['SellingPrice']
+                            * filtered_df['Quantity']
+                            * (1 - filtered_df['DiscountPercent'].fillna(0) / 100)
+                    )
+                    self.total_sales = line_total.sum()
         except Exception as e:
             print(e)
-            self.total_sales = "n/a"
 
-        #gross profit margin
+        # Calculating gross profit margin
         try:
             if 'FinalAmount' in filtered_df.columns and 'CostPrice' in filtered_df.columns:
                 revenue = filtered_df['FinalAmount'].sum()
                 cogs = (filtered_df['Quantity'] * filtered_df['CostPrice']).sum()
                 self.gross_profit_margin = (revenue - cogs) / revenue * 100 if revenue > 0 else 0
-            else:
-                self.gross_profit_margin = "n/a"
         except Exception as e:
             print(e)
-            self.gross_profit_margin = "n/a"
 
-        # total customers
+        # Calculating total customers
         try:
             self.total_customers = filtered_df['CustomerID'].nunique()
         except Exception as e:
             print(e)
 
-        # customer frequency
+        # Calculating customer frequency
         try:
             self.customer_frequency = filtered_df['TransactionID'].nunique() / filtered_df['CustomerID'].nunique()
         except Exception as e:
             print(e)
 
-        # average order value
+        # Calculating average order value
         try:
             self.average_order_value = filtered_df['FinalAmount'].sum() / filtered_df['TransactionID'].nunique()
         except Exception as e:
             print(e)
             self.average_order_value = 0
 
+        # Calculating average days between purchases
         try:
             df_sorted = filtered_df.sort_values(['CustomerID', 'Date'])
             prev_date_index = df_sorted.groupby('CustomerID')['Date'].shift(1)

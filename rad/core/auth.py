@@ -1,5 +1,4 @@
 # Pydantic still need to be implemented.
-
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import (
     create_access_token,
@@ -11,6 +10,7 @@ from flask_jwt_extended import (
     unset_jwt_cookies,
     get_jwt_identity
 )
+from pydantic import BaseModel, ValidationError
 
 from argon2 import PasswordHasher, exceptions
 
@@ -28,15 +28,22 @@ ph = PasswordHasher(
 )
 
 
+class AuthPydantic(BaseModel):
+    username: str
+    password: str
+
+
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json() or {}
 
-    if not data:
-        return jsonify({"error": "JSON payload is required."})
+    try:
+        auth_data = AuthPydantic(**data)
+    except ValidationError as e:
+        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
-    username = data.get('username')
-    password = data.get('password')
+    username = auth_data.username
+    password = auth_data.password
 
     if not username or not password:
         return jsonify({"error": "Username and Password are required"}), 400
@@ -73,8 +80,8 @@ def login():
     except exceptions.VerifyMismatchError:
         return jsonify({"error": "Invalid credentials"}), 401
 
-    access_token = create_access_token(identity=str(user.id))
-    refresh_token = create_refresh_token(identity=str(user.id))
+    access_token_created = create_access_token(identity=str(user.id))
+    refresh_token_created = create_refresh_token(identity=str(user.id))
 
     resp = jsonify({
         "message": "Login successful.",
@@ -85,8 +92,8 @@ def login():
     })
 
     # Set HttpOnly cookies
-    set_access_cookies(resp, access_token)
-    set_refresh_cookies(resp, refresh_token)
+    set_access_cookies(resp, access_token_created)
+    set_refresh_cookies(resp, refresh_token_created)
 
     return resp, 200
 

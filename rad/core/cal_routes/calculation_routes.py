@@ -1,14 +1,37 @@
-import os
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
-import json
+from pydantic import BaseModel, ValidationError
 
 from ...extensions import db, Calculation
 from .utils import Loader, Cleaner
 from .basic_cal import BasicCalculations
 from .ml_cal import MachineLearningCalculations
 
+
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
+
+
+# Create the pydantic verification class in details for later
+"""class TransactionItem(BaseModel):
+    TransactionID: str
+    CustomerID:    str
+    Date:          str               # or date if you want stricter parsing
+    Quantity:      int
+    SellingPrice:  float
+    CostPrice:     float
+    Discount:      float             # or int if always whole numbers
+    FinalAmount:   float
+    # Add any other fields that might appear
+"""
+
+class KPIPydantic(BaseModel):
+    startDate: str
+    endDate: str
+    transactions: list[dict]
+    """
+        # If the verification was needed more strict then the above TransactionItem is would be used.
+        transactions: list[TransactionItem]             -> This is modified to include each of the verifications
+    """
 
 
 @calc_bp.route('/kpi', methods=['POST'])
@@ -22,20 +45,28 @@ def kpi():
       "endDate":   "YYYY-MM-DD",
       "transactions": [ { ... }, ... ]
     }
-    :return: json file
+    :return: JSON file
     """
-    # data is received from the frontend
+    # 1. Receive data from the frontend tunnel
     data = request.get_json()
-    # for filter, beginning date and end date are taken
-    start_date = data['startDate']
-    end_date = data['endDate']
-    # here the real dataset is stored which is in the form of a list
-    transactions = data['transactions']
+
+    # 2. Verify the data using Pydantic
+    try:
+        kpi_data = KPIPydantic(**data)
+    except ValidationError as e:
+        # If data is wrong, we stop here and tell the frontend why
+        # Using e.errors() with parentheses calls the function to get the list
+        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
+
+    # 3. Only if validation succeeds, we reach these lines
+    start_date = kpi_data.startDate
+    end_date = kpi_data.endDate
+    transactions = kpi_data.transactions
 
     # converting the data to proper dataframe by passing the dataset
     loader = Loader()
     # the loader functions converted the list of datasets to dataframe
-    loaded_df = loader.json_to_df_func(transactions)
+    loaded_df, validity_df = loader.json_to_df_func(transactions)
 
     # cleaning the dataframe
     cleaner = Cleaner()
@@ -49,15 +80,30 @@ def kpi():
     return jsonify(kpi_result)
 
 
+# pydantic schema for ml
+class MLPydantic(BaseModel):
+    transactions: list
+
+
 @calc_bp.route('/ml', methods=['POST'])
 @jwt_required()
 def ml():
     """
     Calculate machine learning operations from transaction data.
+    Expected payload:
+    {
+        "transactions": [ { ... }, ... ]
+    }
     :return: JSON file
     """
     data = request.get_json()
-    transactions = data['transactions']
+
+    try:
+        ml_data = MLPydantic(**data)
+    except ValidationError as e:
+        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
+
+    transactions = ml_data.transactions
 
     # converting the data to proper dataframe by passing the dataset
     loader = Loader()

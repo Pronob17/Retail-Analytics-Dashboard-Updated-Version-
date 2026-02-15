@@ -3,7 +3,7 @@ import json
 from datetime import datetime, timedelta
 import random
 
-random.seed(42)
+#random.seed(42)
 
 # ────────────────────────────────────────────────
 # Configuration - different store personalities
@@ -16,31 +16,27 @@ store_profiles = [
     {"name_suffix": "Trendy",    "price_low": 900,   "price_high": 2800, "discount_prob_high": 0.25, "avg_qty": 1.6},
 ]
 
-# Extend to 100 stores by cycling through profiles
-profiles = (store_profiles * (100 // len(store_profiles) + 1))[:100]
+# Extend to 1000 stores by cycling through profiles
+profiles = (store_profiles * (1000 // len(store_profiles) + 1))[:1000]
 
 base_customers = [f"C{i:03d}" for i in range(1, 81)]  # 80 customers
 
 def random_transaction(day_offset, profile):
-    """Generate one transaction with store-specific behavior"""
+    """Generate one transaction with store-specific behavior + FinalAmount"""
     base_date = datetime(2024, 1, 1)
     offset = day_offset + random.randint(-30, 120)
     tx_date = base_date + timedelta(days=offset)
 
-    # Seasonal boost: slightly higher quantity in Nov-Dec
     seasonal_factor = 1.3 if tx_date.month >= 11 else 1.0
 
-    # Quantity influenced by store type + season
     quantity = random.choices(
         [1, 2, 3, 4],
         weights=[0.50, 0.28, 0.15, 0.07]
     )[0]
     quantity = max(1, int(quantity * seasonal_factor * profile["avg_qty"]))
 
-    # Price range depends on store profile
     selling_price = round(random.uniform(profile["price_low"], profile["price_high"]), 2)
 
-    # Higher discount probability for budget/outlet stores
     discount = random.choices(
         [0, 5, 10, 15, 20, 25, 30],
         weights=[0.40, 0.15, 0.12, 0.10, 0.10, 0.08, 0.05] if profile["discount_prob_high"] > 0.4 else
@@ -49,6 +45,8 @@ def random_transaction(day_offset, profile):
 
     cost_price = round(selling_price * random.uniform(0.50, 0.75), 2)
 
+    final_amount = round(quantity * selling_price * (1 - discount / 100), 2)
+
     return {
         "Date": tx_date.strftime("%Y-%m-%d"),
         "TransactionID": f"T{random.randint(100000, 999999)}",
@@ -56,46 +54,57 @@ def random_transaction(day_offset, profile):
         "Quantity": quantity,
         "SellingPrice": selling_price,
         "Discount": discount,
-        "CostPrice": cost_price
+        "CostPrice": cost_price,
+        "FinalAmount": final_amount
     }
 
 
 # ────────────────────────────────────────────────
-# Generate datasets
+# Generate ALL transactions in one big list
 # ────────────────────────────────────────────────
-datasets = []
+all_transactions = []
 
 for i in range(1, 101):
     profile = profiles[i-1]
-    n_rows = random.randint(6, 18)  # a bit more variation
+    n_rows = random.randint(6, 18)
 
-    # Each store has its own "active" periods (start_day spread)
-    start_day = (i - 1) * 35   # slightly overlapping periods
+    # Spread stores across the year
+    start_day = (i - 1) * 35
 
     transactions = [
         random_transaction(start_day + j * 2, profile)
         for j in range(n_rows)
     ]
 
-    # Sort by date for realism
+    # Sort within store, but we'll sort globally later
     transactions.sort(key=lambda x: x["Date"])
 
-    datasets.append({
-        "id": i,
-        "name": f"Simulated Store {i:02d} - {profile['name_suffix']} 2024",
-        "startDate": "2024-01-01",
-        "endDate": "2024-12-31",
-        "transactions": transactions
-    })
+    all_transactions.extend(transactions)
+
+# Sort ALL transactions by date (realistic timeline across all stores)
+all_transactions.sort(key=lambda x: x["Date"])
 
 
 # ────────────────────────────────────────────────
-# Save as flat list (recommended format)
+# Create single top-level dictionary
 # ────────────────────────────────────────────────
-with open("../../100_test_datasets.json", "w", encoding="utf-8") as f:
-    json.dump(datasets, f, indent=2, ensure_ascii=False)
+output_data = {
+    "startDate": "2024-01-01",
+    "endDate": "2024-12-31",
+    "transactions": all_transactions
+}
 
-print("Created 100_test_datasets.json")
-print(f"→ Contains {len(datasets)} datasets as a flat list")
-print(f"→ Total transactions: {sum(len(d['transactions']) for d in datasets)}")
-print(f"→ File saved at: {os.path.abspath('../../100_test_datasets.json')}")
+
+# ────────────────────────────────────────────────
+# Save as SINGLE dictionary (perfect for your Flask /kpi endpoint)
+# ────────────────────────────────────────────────
+cur_loc = os.getcwd()
+with open("../../../retail_transactions_2024.json", "w", encoding="utf-8") as f:
+    json.dump(output_data, f, indent=2, ensure_ascii=False)
+
+print("Created retail_transactions_2024.json")
+print(f"→ Top-level structure: dictionary")
+print(f"→ Contains {len(all_transactions)} total transactions")
+print(f"→ From {len(profiles)} simulated stores")
+print(f"→ File saved at: {os.path.abspath('../../../retail_transactions_2024.json')}")
+print("→ Ready to use directly in Postman / frontend (no outer array)")
