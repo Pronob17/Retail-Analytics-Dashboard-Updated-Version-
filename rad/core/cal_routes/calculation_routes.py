@@ -75,11 +75,11 @@ def ml():
     except ValidationError as e:
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
-    transactions = ml_data.transactions
+    transactions_dict_list = ml_data.model_dump()['transactions']
 
     # converting the data to proper dataframe by passing the dataset
     loader = Loader()
-    loaded_df = loader.json_to_df_func(transactions)
+    loaded_df = loader.json_to_df_func(transactions_dict_list)
 
     # performing the machine learning specific cleaning
     cleaner = Cleaner()
