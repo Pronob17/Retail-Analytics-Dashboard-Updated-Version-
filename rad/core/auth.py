@@ -10,11 +10,11 @@ from flask_jwt_extended import (
     unset_jwt_cookies,
     get_jwt_identity
 )
-from pydantic import BaseModel, ValidationError
 
 from argon2 import PasswordHasher, exceptions
+from pydantic import ValidationError
 
-from ..extensions import db, User
+from ..extensions import db, User, AuthPydantic
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -27,10 +27,6 @@ ph = PasswordHasher(
     salt_len=16
 )
 
-
-class AuthPydantic(BaseModel):
-    username: str
-    password: str
 
 
 @auth_bp.route('/register', methods=['POST'])

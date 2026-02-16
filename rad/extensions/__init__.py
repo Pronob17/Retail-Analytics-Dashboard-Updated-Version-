@@ -1,5 +1,6 @@
 from .extensions import jwt, db, migrate, cors
 from .models import User, Post, Calculation
+from .validators import AuthPydantic, KPIPydantic, MLPydantic
 
 
 __all__ = [
@@ -9,5 +10,8 @@ __all__ = [
     'cors',
     'User',
     'Post',
-    'Calculation'
+    'Calculation',
+    'AuthPydantic',
+    'KPIPydantic',
+    'MLPydantic',
 ]

@@ -1,8 +1,8 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
-from ...extensions import db, Calculation
+from ...extensions import db, Calculation, KPIPydantic, MLPydantic
 from .utils import Loader, Cleaner
 from .basic_cal import BasicCalculations
 from .ml_cal import MachineLearningCalculations
@@ -10,28 +10,6 @@ from .ml_cal import MachineLearningCalculations
 
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
 
-
-# Create the pydantic verification class in details for later
-"""class TransactionItem(BaseModel):
-    TransactionID: str
-    CustomerID:    str
-    Date:          str               # or date if you want stricter parsing
-    Quantity:      int
-    SellingPrice:  float
-    CostPrice:     float
-    Discount:      float             # or int if always whole numbers
-    FinalAmount:   float
-    # Add any other fields that might appear
-"""
-
-class KPIPydantic(BaseModel):
-    startDate: str
-    endDate: str
-    transactions: list[dict]
-    """
-        # If the verification was needed more strict then the above TransactionItem is would be used.
-        transactions: list[TransactionItem]             -> This is modified to include each of the verifications
-    """
 
 
 @calc_bp.route('/kpi', methods=['POST'])
@@ -80,9 +58,7 @@ def kpi():
     return jsonify(kpi_result)
 
 
-# pydantic schema for ml
-class MLPydantic(BaseModel):
-    transactions: list
+
 
 
 @calc_bp.route('/ml', methods=['POST'])
