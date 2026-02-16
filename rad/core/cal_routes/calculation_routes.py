@@ -7,9 +7,7 @@ from .utils import Loader, Cleaner
 from .basic_cal import BasicCalculations
 from .ml_cal import MachineLearningCalculations
 
-
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
-
 
 
 @calc_bp.route('/kpi', methods=['POST'])
@@ -32,8 +30,6 @@ def kpi():
     try:
         kpi_data = KPIPydantic(**data)
     except ValidationError as e:
-        # If data is wrong, we stop here and tell the frontend why
-        # Using e.errors() with parentheses calls the function to get the list
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     # 3. Only if validation succeeds, we reach these lines
@@ -44,7 +40,10 @@ def kpi():
     # converting the data to proper dataframe by passing the dataset
     loader = Loader()
     # the loader functions converted the list of datasets to dataframe
-    loaded_df, validity_df = loader.json_to_df_func(transactions)
+    # In the KPI route, right after validation:
+    loaded_df, validity_df = loader.json_to_df_func(
+        [item.model_dump() for item in kpi_data.transactions]  # ← convert each TransactionItem → dict
+    )
 
     # cleaning the dataframe
     cleaner = Cleaner()
@@ -56,9 +55,6 @@ def kpi():
     kpi_result = kpi_calculations.kpi_calculation_func(basic_cleaned_df, start_date, end_date)
 
     return jsonify(kpi_result)
-
-
-
 
 
 @calc_bp.route('/ml', methods=['POST'])

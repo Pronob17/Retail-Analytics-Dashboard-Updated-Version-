@@ -27,4 +27,4 @@ class KPIPydantic(BaseModel):
 
 # Pydantic schema for Machine Learning
 class MLPydantic(BaseModel):
-    transactions: list
+    transactions: list[TransactionItem]
