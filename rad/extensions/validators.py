@@ -1,13 +1,14 @@
 from pydantic import BaseModel, Field
 
 
+
 # Pydantic schema from Authentication
 class AuthPydantic(BaseModel):
     username: str
     password: str
 
 
-# Pydantic schema for KPIs
+# Helper class schema for KPI and ML on the real transaction item
 class TransactionItem(BaseModel):
     TransactionID: str
     CustomerID:    str | None = None
@@ -19,6 +20,8 @@ class TransactionItem(BaseModel):
     FinalAmount:   float | None = Field(None, ge=0.0)
     # Add any other fields that might appear
 
+
+# Pydantic schema for KPIs
 class KPIPydantic(BaseModel):
     startDate: str
     endDate: str

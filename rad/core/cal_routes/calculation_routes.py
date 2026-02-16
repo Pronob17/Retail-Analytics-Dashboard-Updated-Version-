@@ -35,14 +35,14 @@ def kpi():
     # 3. Only if validation succeeds, we reach these lines
     start_date = kpi_data.startDate
     end_date = kpi_data.endDate
-    transactions = kpi_data.transactions
+    transactions_dict_list = kpi_data.model_dump()['transactions']
 
     # converting the data to proper dataframe by passing the dataset
     loader = Loader()
     # the loader functions converted the list of datasets to dataframe
     # In the KPI route, right after validation:
     loaded_df, validity_df = loader.json_to_df_func(
-        [item.model_dump() for item in kpi_data.transactions]  # ← convert each TransactionItem → dict
+        transactions_dict_list  # ← convert each TransactionItem → dict
     )
 
     # cleaning the dataframe
