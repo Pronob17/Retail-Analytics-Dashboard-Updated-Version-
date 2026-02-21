@@ -28,6 +28,8 @@ class KPIPydantic(BaseModel):
     transactions: list[TransactionItem]
 
 
-# Pydantic schema for Machine Learning
+# Pydantic schema for Machine Learning (incase another file upload required for analysis of machine learning)
 class MLPydantic(BaseModel):
+    startDate: str
+    endDate: str
     transactions: list[TransactionItem]
