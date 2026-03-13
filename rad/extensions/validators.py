@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 
 
-
 # Pydantic schema from Authentication
 class AuthPydantic(BaseModel):
     username: str

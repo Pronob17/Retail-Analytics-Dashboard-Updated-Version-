@@ -3,7 +3,6 @@ import json
 from datetime import datetime, timedelta
 import random
 
-#random.seed(42)
 
 # ────────────────────────────────────────────────
 # Configuration - different store personalities

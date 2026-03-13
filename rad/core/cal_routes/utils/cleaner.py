@@ -5,7 +5,6 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 
 
-
 class Cleaner:
     def __init__(self):
         pass

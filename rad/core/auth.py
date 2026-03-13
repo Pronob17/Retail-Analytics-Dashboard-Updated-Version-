@@ -28,7 +28,6 @@ ph = PasswordHasher(
 )
 
 
-
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json() or {}
