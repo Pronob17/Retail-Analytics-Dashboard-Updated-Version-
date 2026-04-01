@@ -277,4 +277,76 @@ Let Pronob know if you hit 401/422/CORS – we can fix fast.
 
 Happy coding!
 ================================================================================
+
+
+# Sample implementation:
+
+// api.js - Centralized Fetch Wrapper
+const BASE_URL = "http://localhost:5000"; // Adjust to your Flask port
+
+/**
+ * 1. CSRF Helper: Grabs the token from the browser's cookie jar.
+ * Your Flask config uses: JWT_ACCESS_CSRF_COOKIE_NAME="csrf_access_token"
+ */
+function getCsrfToken() {
+  const name = 'csrf_access_token=';
+  const decoded = decodeURIComponent(document.cookie);
+  const cookies = decoded.split('; ');
+  for (let c of cookies) {
+    if (c.indexOf(name) === 0) return c.substring(name.length);
+  }
+  return null;
+}
+
+/**
+ * 2. Main Wrapper: Automatically adds CSRF headers & handles Silent Refresh
+ */
+export async function apiRequest(endpoint, options = {}) {
+  const url = `${BASE_URL}${endpoint}`;
+  const method = (options.method || 'GET').toUpperCase();
+
+  // Set default headers
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  // Logic: Only POST/PUT/DELETE need the CSRF header in your config
+  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+    const token = getCsrfToken();
+    if (token) headers['X-CSRF-TOKEN'] = token;
+  }
+
+  const config = {
+    ...options,
+    method,
+    headers,
+    credentials: 'include', // CRITICAL: This sends the HttpOnly cookies to Flask
+  };
+
+  let response = await fetch(url, config);
+
+  // 3. SILENT REFRESH: If we get a 401, the access token is dead.
+  // We try to call /auth/refresh to get a new one using the Refresh Cookie.
+  if (response.status === 401 && !options._retry) {
+    console.warn("Access expired. Attempting silent refresh...");
+    
+    const refreshRes = await fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'X-CSRF-TOKEN': getCsrfToken() } // Refresh also needs CSRF!
+    });
+
+    if (refreshRes.ok) {
+      // Retry the original request exactly once
+      return apiRequest(endpoint, { ...options, _retry: true });
+    } else {
+      // Refresh token is also dead (30 days passed) -> Force Login
+      console.error("Session expired. Please log in again.");
+      // window.location.href = '/login'; 
+    }
+  }
+
+  return response;
+}
 """
