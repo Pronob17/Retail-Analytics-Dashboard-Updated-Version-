@@ -1,4 +1,4 @@
-from flask import request, jsonify
+from flask import jsonify
 from pydantic import ValidationError
 
 from ....extensions import (
@@ -10,19 +10,17 @@ from ....extensions import (
 from ..utils import Loader, Cleaner
 
 
-def loader_cleaner_helper_func(route_data):
-    # 1. Receive data from the frontend tunnel
-    data = request.get_json()
+def loader_cleaner_helper_func(data, route_selection):
     pydantic_verified_data = None
 
-    if route_data == 'KPI':
+    if route_selection == 'KPI':
         # 2. Verify the data using Pydantic for KPI
         try:
             pydantic_verified_data = KPIPydantic(**data)
         except ValidationError as e:
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
-    elif route_data == 'ML':
+    elif route_selection == 'ML':
         # 2. Verify the data using Pydantic for ML
         try:
             pydantic_verified_data = MLPydantic(**data)

@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, current_user
 
 from .utils import data_service
@@ -15,8 +15,11 @@ def kpi():
     Calculate retail KPIs from transaction data in given date range.
     :return: JSON file
     """
+    # 1. Receive data from the frontend tunnel
+    data = request.get_json()
+
     # Calling the  loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = data_service.loader_cleaner_helper_func('KPI')
+    cleaned_df, start_date, end_date = data_service.loader_cleaner_helper_func(data, 'KPI')
 
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
@@ -32,8 +35,11 @@ def ml():
     Calculate machine learning operations from transaction data.
     :return: JSON file
     """
+    # 1. Receive data from the frontend tunnel
+    data = request.get_json()
+
     # Calling the loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = data_service.loader_cleaner_helper_func('ML')
+    cleaned_df, start_date, end_date = data_service.loader_cleaner_helper_func(data, 'ML')
 
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
