@@ -1,0 +1,28 @@
+import os
+from datetime import timedelta
+
+
+
+
+class Config:
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-insecure-change-me'
+
+    # ── JWT configuration with short access + long refresh ──
+    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'jwt-dev-insecure-change-me')
+    JWT_TOKEN_LOCATION = ["cookies"]
+    JWT_ACCESS_COOKIE_NAME = "access_token_cookie"
+    JWT_REFRESH_COOKIE_NAME = "refresh_token_cookie"
+    JWT_COOKIE_SECURE = False  # ← set True in production (HTTPS). Very Important.
+    JWT_COOKIE_SAMESITE = "Strict"
+    JWT_COOKIE_CSRF_PROTECT = True
+    JWT_CSRF_CHECK_FORM = True
+    JWT_ACCESS_CSRF_COOKIE_NAME = "csrf_access_token"
+    JWT_REFRESH_CSRF_COOKIE_NAME = "csrf_refresh_token"
+    JWT_ACCESS_CSRF_HEADER_NAME = "X-CSRF-TOKEN"
+
+    # Short access (security) + long refresh (good UX + silent renewal)
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)  # ← reduced to 15 min (standard)
+    JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+

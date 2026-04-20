@@ -1,7 +1,7 @@
 import os
-from datetime import timedelta
 from flask import Flask, jsonify
 
+from config import Config
 from .extensions import (
     db,
     jwt,
@@ -19,29 +19,8 @@ from .core import (
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
 
-    app.config.from_mapping(
-        SECRET_KEY=os.environ.get('SECRET_KEY', 'dev-insecure-change-me'),
-
-        # ── JWT configuration with short access + long refresh ──
-        JWT_SECRET_KEY=os.environ.get('JWT_SECRET_KEY', 'jwt-dev-insecure-change-me'),
-        JWT_TOKEN_LOCATION=["cookies"],
-        JWT_ACCESS_COOKIE_NAME="access_token_cookie",
-        JWT_REFRESH_COOKIE_NAME="refresh_token_cookie",
-        JWT_COOKIE_SECURE=False,  # ← set True in production (HTTPS). Very Important.
-        JWT_COOKIE_SAMESITE="Strict",
-        JWT_COOKIE_CSRF_PROTECT=True,
-        JWT_CSRF_CHECK_FORM=True,
-        JWT_ACCESS_CSRF_COOKIE_NAME="csrf_access_token",
-        JWT_REFRESH_CSRF_COOKIE_NAME="csrf_refresh_token",
-        JWT_ACCESS_CSRF_HEADER_NAME="X-CSRF-TOKEN",
-
-        # Short access (security) + long refresh (good UX + silent renewal)
-        JWT_ACCESS_TOKEN_EXPIRES=timedelta(minutes=15),  # ← reduced to 15 min (standard)
-        JWT_REFRESH_TOKEN_EXPIRES=timedelta(days=30),
-
-        SQLALCHEMY_DATABASE_URI='sqlite:///' + os.path.join(app.instance_path, 'rad.sqlite'),
-        SQLALCHEMY_TRACK_MODIFICATIONS=False,
-    )
+    # Data from the config.py file is added here
+    app.config.from_object(Config)
 
     if test_config is None:
         app.config.from_pyfile('config.py', silent=True)
@@ -52,6 +31,11 @@ def create_app(test_config=None):
         os.makedirs(app.instance_path)
     except OSError:
         pass
+
+    # Setting Database URI here
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(
+        app.instance_path, 'rad.sqlite'
+    )
 
     # ── CORS – allow frontend origins (update for production) ──
     cors.init_app(app,
