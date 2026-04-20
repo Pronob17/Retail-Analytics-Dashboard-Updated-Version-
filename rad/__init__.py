@@ -102,6 +102,15 @@ def create_app(test_config=None):
             }
         ), 200
 
+    @app.route('/debug-config')
+    def debug_config():
+        return jsonify({
+            "SECRET_KEY_set": bool(app.config.get('SECRET_KEY')),
+            "JWT_SECRET_KEY_set": bool(app.config.get('JWT_SECRET_KEY')),
+            "JWT_COOKIE_SECURE": app.config.get('JWT_COOKIE_SECURE'),
+            "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
+        })
+
     return app
 
 

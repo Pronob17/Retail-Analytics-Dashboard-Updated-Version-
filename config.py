@@ -1,18 +1,26 @@
 import os
 from datetime import timedelta
+from dotenv import load_dotenv
 
 
+# This looks for a .env file and loads the variables into the environment
+load_dotenv()
 
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-insecure-change-me'
+    if not SECRET_KEY:
+        raise ValueError('No SECRET_KEY set in .env file!')
 
     # ── JWT configuration with short access + long refresh ──
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'jwt-dev-insecure-change-me')
+    if not JWT_SECRET_KEY:
+        raise ValueError('No JWT_SECRET_KEY set in .env file!')
+
     JWT_TOKEN_LOCATION = ["cookies"]
     JWT_ACCESS_COOKIE_NAME = "access_token_cookie"
     JWT_REFRESH_COOKIE_NAME = "refresh_token_cookie"
-    JWT_COOKIE_SECURE = False  # ← set True in production (HTTPS). Very Important.
+    JWT_COOKIE_SECURE = os.environ.get('JWT_COOKIE_SECURE', 'False').lower() == 'true'  # ← set True in production (HTTPS). Very Important.
     JWT_COOKIE_SAMESITE = "Strict"
     JWT_COOKIE_CSRF_PROTECT = True
     JWT_CSRF_CHECK_FORM = True
