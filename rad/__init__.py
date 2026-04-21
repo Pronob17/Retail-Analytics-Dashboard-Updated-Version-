@@ -102,6 +102,7 @@ def create_app(test_config=None):
             }
         ), 200
 
+    # to check for the debug configuration testing
     @app.route('/debug-config')
     def debug_config():
         return jsonify({
