@@ -1,0 +1,6 @@
+---------------------------------------------------
+# FLASK MIGRATE INITIALIZATION
+1. flask --app rad db init
+2. flask --app rad db migrate -m "Say users table"
+3. flask --app rad db upgrade
+---------------------------------------------------

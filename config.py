@@ -2,6 +2,9 @@ import os
 from datetime import timedelta
 from dotenv import load_dotenv
 
+# Get the directory of this config.py file (the root)
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
 
 # This looks for a .env file and loads the variables into the environment
 load_dotenv()
@@ -32,5 +35,8 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)  # ← reduced to 15 min (standard)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
 
+    # Manually point to the instance folder
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///' + os.path.join(
+        BASE_DIR, 'instance', 'rad.sqlite'
+    )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-

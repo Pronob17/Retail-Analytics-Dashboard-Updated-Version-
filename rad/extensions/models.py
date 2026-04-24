@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+# here the 'db' SQLAlchemy() object that we have created is imported and used to create the User, Post, Calculation etc.
+# child class
 from .extensions import db
 
 

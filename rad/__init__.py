@@ -1,7 +1,16 @@
+# NOTE: As this is my boilerplate, I am completely filling it with comments.
+# importing os library to create automated directory path as hardcoding will lead to errors
 import os
+
+# importing the Flask application object whose instance acts as the central object, jsonify is used to create mime-type
+# application/json for the frontend to work on
 from flask import Flask, jsonify
 
+# from the config.py file Config class is selected as it sets the configurations and gets the key-value pairs from the
+# .env file
 from config import Config
+# all the extensions are stored in extensions package and are being imported here for lazy loading, luckily all the
+# extensions comes with init_app() function that is used to connect the extensions object to the application object
 from .extensions import (
     db,
     jwt,
@@ -9,6 +18,8 @@ from .extensions import (
     cors,
     User
 )
+# from the core package we have imported the blueprints to be registered here and be connected to the 'app' Flask
+# application object
 from .core import (
     auth_bp,
     post_bp,
@@ -16,26 +27,37 @@ from .core import (
 )
 
 
+# this is the application factory method where the create_app() function is created for lazy loading, and the Flask when
+# run automatically looks for this create_app() function, as it's found it will run it and perform proper connections
 def create_app(test_config=None):
+    """
+        The Application Factory: The central 'engine room' of the project.
+
+        This pattern is chosen over a global 'app' object to ensure:
+        1. Modular Testing: We can inject 'test_config' to run unit tests without
+           touching the actual 'rad.sqlite' database.
+        2. Scalability: It prevents 'Circular Imports' by allowing extensions
+           (like DB and JWT) to be defined in separate files and 'attached' later.
+        3. Environment Isolation: It handles the transition between local development
+           on Linux Mint and the eventual 2027 production deployment.
+        """
+    # the WSGI application object is being created here that acts as the central registry
     app = Flask(__name__, instance_relative_config=True)
 
     # Data from the config.py file is added here
     app.config.from_object(Config)
 
+    # first it checks if there is any test_config file, if not then the main config.py is used
     if test_config is None:
         app.config.from_pyfile('config.py', silent=True)
     else:
         app.config.from_mapping(test_config)
 
+    # here is the instance directory is not present, it is being created and if there is, we are simply moving on
     try:
         os.makedirs(app.instance_path)
     except OSError:
         pass
-
-    # Setting Database URI here
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(
-        app.instance_path, 'rad.sqlite'
-    )
 
     # ── CORS – allow frontend origins (update for production) ──
     cors.init_app(app,
@@ -50,13 +72,31 @@ def create_app(test_config=None):
          expose_headers=["X-CSRF-TOKEN"],
          methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
+    # ── JWTManager - Registers the jwt object to the app instance
+    # This callback is the "Identity Bridge" between the stateless JWT and the stateful Database.
+    # It allows Flask-JWT-Extended to automatically populate the 'current_user' object.
     jwt.init_app(app)
     @jwt.user_lookup_loader
     def user_lookup_callback(_jwt_header, jwt_data):
+        """
+                Automatically converts the 'sub' (subject) claim from a decoded JWT into a SQLAlchemy User object.
+
+                Logic Flow:
+                1. Decodes the incoming 'Authorization: Bearer <token>' header.
+                2. Extracts the 'sub' field (which we set as the User.id during login).
+                3. Attempts to query the database using SQLAlchemy's Identity Map.
+                4. If found, the User object is attached to the request context.
+                   This enables the use of `current_user` in any @jwt_required() route.
+                """
+        # identity represents the 'sub' claim in the JWT payload
         identity = jwt_data['sub']
         try:
+            # We cast to int() because JWT claims are often stored as strings;
+            # User.query.get() is an O(1) operation if the user is already in the session.
             return User.query.get(int(identity))
         except (ValueError, TypeError):
+            # If the ID is malformed or the user was deleted from the DB,
+            # returning None will trigger a 401 Unauthorized automatically.
             return None
 
     # connecting the database
@@ -103,12 +143,29 @@ def create_app(test_config=None):
         ), 200
 
     # to check for the debug configuration testing
+    # ── SYSTEM DIAGNOSTICS & ENVIRONMENT VALIDATION ──
+    # This route acts as a 'Health Check' for the application's configuration state.
+    # It allows for real-time verification of critical environment variables without
+    # exposing the actual secret values, maintaining security during development.
     @app.route('/debug-config')
     def debug_config():
+        """
+        Diagnostic endpoint to verify that the Application Factory has correctly
+        loaded configuration from the root Config class, .env files, or instance/config.py.
+
+        Usage:
+        Hit this endpoint via browser or Insomnia/Postman to confirm that the
+        database URI is absolute and that security keys are initialized.
+        """
         return jsonify({
+            # Check if security keys exist in memory without leaking the actual strings.
             "SECRET_KEY_set": bool(app.config.get('SECRET_KEY')),
             "JWT_SECRET_KEY_set": bool(app.config.get('JWT_SECRET_KEY')),
+
+            # Verify the security state of JWT cookies (Crucial for the React handshake).
             "JWT_COOKIE_SECURE": app.config.get('JWT_COOKIE_SECURE'),
+
+            # Confirm the absolute path of the SQLite database to avoid 'Database not found' errors.
             "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
         })
 
