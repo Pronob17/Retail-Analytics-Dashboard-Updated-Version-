@@ -6,6 +6,10 @@ from .extensions import db
 
 
 class User(db.Model):
+    """
+    CORE IDENTITY MODEL: Represents the 'Rhino' system users.
+    Handles authentication credentials and acts as the parent for all user-generated data.
+    """
     __tablename__ = 'user'
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
@@ -17,6 +21,10 @@ class User(db.Model):
 
 
 class Post(db.Model):
+    """
+    CONTENT MODEL: Represents individual blog posts or updates.
+    Stored in the 'post' table and linked to a specific User.
+    """
     __tablename__ = 'post'
     id = db.Column(db.Integer, primary_key=True)
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -26,6 +34,10 @@ class Post(db.Model):
 
 
 class Calculation(db.Model):
+    """
+    ANALYTICS MODEL: Represents the 'Retail Analytics' engine results.
+    Acts as the persistent storage for the RAD calculator outputs.
+    """
     __tablename__ = 'calc'
     id = db.Column(db.Integer, primary_key=True)
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)

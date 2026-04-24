@@ -40,6 +40,8 @@ def create_app(test_config=None):
            (like DB and JWT) to be defined in separate files and 'attached' later.
         3. Environment Isolation: It handles the transition between local development
            on Linux Mint and the eventual 2027 production deployment.
+
+        :return: Flask Application Object
         """
     # the WSGI application object is being created here that acts as the central registry
     app = Flask(__name__, instance_relative_config=True)
@@ -169,6 +171,18 @@ def create_app(test_config=None):
             "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
         })
 
+    # =========================================================================
+    # FINAL ASSEMBLY COMPLETE: Return the Application Instance
+    # =========================================================================
+    # At this point, the 'app' object has undergone its full lifecycle:
+    # 1. Initialization: The WSGI kernel was birthed via Flask(__name__).
+    # 2. Configuration: Environmental variables and .env secrets were injected.
+    # 3. Extension Attachment: DB, JWT, and CORS were 'lazy-loaded' onto the app.
+    # 4. Routing: Blueprints (Auth, Posts, Calc) were registered to the URL map.
+    #
+    # The factory now returns this fully-equipped 'app' object to the caller
+    # (usually the 'run.py' entry point or a WSGI server like Gunicorn/Waitress),
+    # ready to begin listening for incoming HTTP traffic.
     return app
 
 

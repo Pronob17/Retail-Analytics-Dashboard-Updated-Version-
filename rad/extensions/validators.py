@@ -3,12 +3,21 @@ from pydantic import BaseModel, Field
 
 # Pydantic schema from Authentication
 class AuthPydantic(BaseModel):
+    """
+    DATA VALIDATOR: AUTHENTICATION
+    Ensures that incoming login/register payloads contain the necessary string fields.
+    """
     username: str
     password: str
 
 
 # Helper class schema for KPI and ML on the real transaction item
 class TransactionItem(BaseModel):
+    """
+    DATA VALIDATOR: RETAIL TRANSACTION UNIT
+    The granular schema for a single line-item in a retail dataset.
+    Uses 'Optional' fields (None) to handle inconsistent or "dirty" CSV/JSON data.
+    """
     TransactionID: str
     CustomerID:    str | None = None
     Date:          str | None = None               # or date if you want stricter parsing
@@ -22,6 +31,11 @@ class TransactionItem(BaseModel):
 
 # Pydantic schema for KPIs
 class KPIPydantic(BaseModel):
+    """
+    DATA VALIDATOR: ANALYTICS REQUEST
+    The wrapper for bulk KPI processing.
+    Ensures the 'engine' receives a valid time range and a structured list of items.
+    """
     startDate: str
     endDate: str
     transactions: list[TransactionItem]
@@ -29,6 +43,11 @@ class KPIPydantic(BaseModel):
 
 # Pydantic schema for Machine Learning (incase another file upload required for analysis of machine learning)
 class MLPydantic(BaseModel):
+    """
+    DATA VALIDATOR: MACHINE LEARNING INPUT
+    The schema designed for high-dimensional data analysis.
+    Separated from KPI schema to allow for future ML-specific field additions (e.g. 'ClusterID').
+    """
     startDate: str
     endDate: str
     transactions: list[TransactionItem]

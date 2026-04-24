@@ -3,11 +3,16 @@ from flask_jwt_extended import jwt_required, current_user
 
 from ..extensions import db, Post
 
+# Initializing the Blueprint with a URL prefix to keep the API structure modular
 post_bp = Blueprint('posts', __name__, url_prefix='/posts')
 
 
 @post_bp.route('/', methods=['GET'])
 def get_posts():
+    """
+    Retrieves all blog posts from the database ordered by newest first.
+    :return: 'response' JSON list of post objects
+    """
     posts = Post.query.order_by(Post.created.desc()).all()
     return jsonify([{
             "id": p.id,
@@ -22,6 +27,10 @@ def get_posts():
 @post_bp.route('/', methods=['POST'])
 @jwt_required()
 def create_post():
+    """
+    Creates a new post and binds it to the authenticated user.
+    :return: 'response' JSON object confirming creation
+    """
     data = request.get_json() or {}
     title = data.get('title')
     body = data.get('body')
@@ -49,6 +58,10 @@ def create_post():
 
 @post_bp.route('/<int:post_id>', methods=['GET'])
 def get_post(post_id):
+    """
+    Fetches a single post by its Primary Key.
+    :return: 'response' JSON object of the specific post
+    """
     post = Post.query.get_or_404(post_id)
     return jsonify({
         "id": post.id,
@@ -64,8 +77,8 @@ def get_post(post_id):
 @jwt_required()
 def update_post(post_id):
     """
-    Update an existing blog post (only allowed by the original author).
-    Only provided fields will be updated (partial update).
+    Performs a partial update on a post after verifying authorship.
+    :return: 'response' JSON object with updated fields
     """
     post = Post.query.get_or_404(post_id)
 
@@ -121,7 +134,10 @@ def update_post(post_id):
 @post_bp.route('/<int:post_id>', methods=['DELETE'])
 @jwt_required()
 def delete_post(post_id):
-    """Delete a blog post (only by the author)"""
+    """
+    Removes a post from the database after verifying ownership.
+    :return: 'response' JSON object confirming deletion
+    """
     post = Post.query.get_or_404(post_id)
 
     # Only the author of the post can delete it
@@ -143,6 +159,10 @@ def delete_post(post_id):
 @post_bp.route('/my', methods=['GET'])
 @jwt_required()
 def get_my_posts():
+    """
+    Filters the posts to only show those belonging to the logged-in user.
+    :return: 'response' JSON list of personal posts
+    """
     # Filter by author_id == current_user.id
     posts = Post.query.filter_by(author_id=current_user.id).order_by(Post.created.desc()).all()
 

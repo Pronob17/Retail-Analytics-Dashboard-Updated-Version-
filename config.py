@@ -1,15 +1,18 @@
 import os
 from datetime import timedelta
+# this function from the library is used to parse/convert the .env file specs to the required configurations as defined
+# there
 from dotenv import load_dotenv
 
 # Get the directory of this config.py file (the root)
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
-
 # This looks for a .env file and loads the variables into the environment
 load_dotenv()
 
 
+# This is the Config class that is imported to the main file and the mapped key-values are used to configure the flask
+# application object
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-insecure-change-me'
     if not SECRET_KEY:

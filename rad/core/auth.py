@@ -1,21 +1,52 @@
-# Pydantic still need to be implemented.
-from flask import Blueprint, request, jsonify
+# NOTE: Pydantic still need to be implemented.
+from flask import (
+    # A Blueprint is a "plug-and-play" module that records routes and logic in a dormant state so they can be bolted
+    # onto the main application later.
+    Blueprint,
+    # The request object is a thread-safe "work order" that holds all the data (headers, form data, JSON) for a
+    # single specific incoming HTTP call.
+    request,
+    # The jsonify() function is a utility that converts Python dictionaries or lists into a JSON-formatted string
+    # and wraps them in a Response object with the correct application/json header.
+    jsonify
+)
 from flask_jwt_extended import (
+    # Generates a short-lived "entry pass" (usually 15 mins) that identifies the user to the server.
     create_access_token,
+    # Generates a long-lived "master key" (usually 30 days) used solely to get a new entry pass when it expires.
     create_refresh_token,
+    # A "security guard" decorator that blocks a route unless a valid, unexpired token is found in the request.
     jwt_required,
+    # A global variable that automatically fetches and holds the User object from the database for the person
+    # currently logged in.
     current_user,
+    # Wraps the access token in a secure, HttpOnly cookie so the browser handles it automatically.
     set_access_cookies,
+    # Wraps the refresh token in its own secure cookie, keeping it separate from the access token for safety.
     set_refresh_cookies,
+    # Tells the browser to delete the cookies, effectively "locking the door" and logging the user out.
     unset_jwt_cookies,
+    # A tool to extract just the User ID (or "sub" claim) from the current token without hitting the database.
     get_jwt_identity
 )
 
-from argon2 import PasswordHasher, exceptions
+from argon2 import (
+    # The "industrial-grade forging press" that turns a plain-text password into a mathematically unique,
+    # un-crackable hash string using memory-hard computation.
+    PasswordHasher,
+    # A set of "alarm triggers" that catch specific mechanical failures,
+    # such as trying to verify a password against a hash that was tampered with or formatted incorrectly.
+    exceptions
+)
+# A "structural integrity report" triggered when incoming data fails to meet your defined specs
+# (e.g., a string was sent where an integer was expected).
 from pydantic import ValidationError
 
+# taking all the db (SQLAlchemy object), User class (database model schema) and
+# AuthPydantic class (that verifies the data using Pydantic library)
 from ..extensions import db, User, AuthPydantic
 
+# creating the auth_bp blueprint object
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
 # Create Argon2 hasher once (recommended)
@@ -30,6 +61,35 @@ ph = PasswordHasher(
 
 @auth_bp.route('/register', methods=['POST'])
 def register():
+    """
+    MECHANICAL WORKFLOW: USER REGISTRATION
+    --------------------------------------
+    1. DATA INTAKE:
+       - request.get_json() extracts the payload from the HTTP body.
+       - The 'or {}' ensures the logic doesn't crash if the request body is empty.
+
+    2. QUALITY CONTROL (PYDANTIC):
+       - AuthPydantic(**data) maps the raw dictionary into a strict schema.
+       - If the 'material' (data types, lengths) is off-spec, ValidationError
+         stops the assembly line and returns a 400 'Quality Failure' report.
+
+    3. COLLISION DETECTION:
+       - The system queries the 'User' table for the provided username.
+       - If a match exists, it triggers a 409 'Conflict' to prevent duplicate
+         identity entries in the database.
+
+    4. PASSWORD FORGING (ARGON2):
+       - ph.hash(password) takes the raw string and runs it through a
+         memory-hard hashing algorithm.
+       - The plain-text password is never stored; only the un-crackable
+         'hash' is passed to the User object.
+
+    5. DATABASE PERSISTENCE (SQLAlchemy):
+       - db.session.add() stages the new User record in memory.
+       - db.session.commit() flushes the transaction to the SQLite disk.
+       - Returns 201 'Created' to confirm the successful birth of the resource.
+    :return: 'response' JSON object
+    """
     data = request.get_json() or {}
 
     try:
@@ -58,6 +118,36 @@ def register():
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
+    """
+    MECHANICAL WORKFLOW: USER AUTHENTICATION & SESSION ISSUANCE
+    ---------------------------------------------------------
+    1. DATA INGESTION:
+       - request.get_json() pulls the login payload.
+       - Pydantic (AuthPydantic) performs an immediate 'spec-check' to ensure
+         the input matches required data structures.
+
+    2. IDENTITY RETRIEVAL:
+       - The system queries the 'User' table by username.
+       - If the user record is missing, it returns a 401 'Unauthorized'
+         to prevent leaking information about account existence.
+
+    3. CRYPTOGRAPHIC VERIFICATION (ARGON2):
+       - ph.verify() compares the stored hash against the incoming password.
+       - This is a 'memory-hard' check; if it fails (VerifyMismatchError),
+         a 401 is returned, blocking unauthorized access.
+
+    4. TOKEN GENERATION (JWT):
+       - create_access_token() creates a short-lived credential for API access.
+       - create_refresh_token() creates a long-lived key for background session renewal.
+
+    5. SECURE ENVELOPE ASSEMBLY (HttpOnly Cookies):
+       - A JSON response object is initialized.
+       - set_access_cookies() and set_refresh_cookies() inject the tokens into
+         secure, HttpOnly, SameSite cookies.
+       - This keeps the tokens invisible to frontend JavaScript, preventing XSS theft.
+
+    :return: 'response' JSON object (with embedded secure cookies)
+    """
     data = request.get_json() or {}
 
     try:
@@ -102,6 +192,25 @@ def login():
 @auth_bp.route('/logout', methods=['POST'])
 @jwt_required()
 def logout():
+    """
+    MECHANICAL WORKFLOW: SESSION TERMINATION (LOGOUT)
+    ------------------------------------------------
+    1. GUARD GATE (@jwt_required):
+       - Ensures only an authenticated user with a valid token can trigger
+         the logout sequence, preventing anonymous noise in the system.
+
+    2. RESPONSE INITIALIZATION:
+       - Creates a standard JSON acknowledgment message for the frontend.
+
+    3. COOKIE NEUTRALIZATION (JWT Cleanup):
+       - unset_jwt_cookies(resp) sends a header instruction to the browser
+         to overwrite the existing Access and Refresh cookies with empty
+         values and an expired timestamp.
+       - This effectively 'evicts' the tokens from the browser's secure
+         storage, making future requests unauthorized.
+
+    :return: 'response' JSON object (with 'Clear-Cookie' headers)
+    """
     resp = jsonify({
         "message": "Logged out successfully."
     })
@@ -112,6 +221,31 @@ def logout():
 @auth_bp.route('/profile', methods=['GET'])
 @jwt_required()
 def profile():
+    """
+    MECHANICAL WORKFLOW: PROTECTED RESOURCE RETRIEVAL (PROFILE)
+    ---------------------------------------------------------
+    1. IDENTITY VERIFICATION (@jwt_required):
+       - Acts as a mandatory 'Security Gate' that validates the incoming
+         Access Token from the HttpOnly cookie.
+       - If the token is missing, expired, or tampered with, the request is
+         rejected before reaching this function.
+
+    2. CONTEXTUAL LOOKUP (current_user):
+       - Utilizes the '@jwt.user_lookup_loader' configured in the app factory
+         to automatically fetch the SQLAlchemy 'User' object from the database.
+       - This prevents manual ID-to-Database queries within the route logic.
+
+    3. INTEGRITY CHECK:
+       - Verifies if 'current_user' exists in the database.
+       - Returns a 404 'User not found' if the token is valid but the
+         corresponding database record has been deleted.
+
+    4. DATA BROADCAST:
+       - Returns the authenticated user's non-sensitive identity attributes
+         (id and username) as a sanitized JSON object.
+
+    :return: 'response' JSON object (User Profile Data)
+    """
     if current_user is None:
         return jsonify({"error": "User not found"}), 404
 
@@ -125,9 +259,29 @@ def profile():
 @jwt_required(refresh=True)
 def refresh_token():
     """
-    Silent refresh endpoint: uses the long-lived refresh token cookie
-    to issue a new short-lived access token cookie.
-    Frontend calls this automatically on 401.
+    MECHANICAL WORKFLOW: SILENT SESSION RENEWAL (REFRESH)
+    ----------------------------------------------------
+    1. REFRESH GATE (@jwt_required(refresh=True)):
+       - A specialized security gate that ignores the 'Access' token and
+         strictly requires the 'Refresh' token cookie.
+       - This ensures that only users with an active, long-term session
+         can request a new short-term 'Access' pass.
+
+    2. IDENTITY EXTRACTION:
+       - get_jwt_identity() pulls the user's unique ID (the 'sub' claim)
+         directly from the refresh token without needing a database hit.
+
+    3. TOKEN RE-FORGING:
+       - create_access_token() generates a fresh, short-lived 'Access'
+         token for the same identity.
+
+    4. AUTOMATED HANDSHAKE (set_access_cookies):
+       - Injects the new access token into the response headers.
+       - Because this is an HttpOnly cookie, the frontend doesn't need
+         to manually handle the token; the browser simply updates its
+         secure storage for all future API calls.
+
+    :return: 'response' JSON object (with updated Access-Cookie)
     """
     identity = get_jwt_identity()
     new_access_token = create_access_token(identity=identity)
