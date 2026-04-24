@@ -1,4 +1,3 @@
-# NOTE: As this is my boilerplate, I am completely filling it with comments.
 # importing os library to create automated directory path as hardcoding will lead to errors
 import os
 
