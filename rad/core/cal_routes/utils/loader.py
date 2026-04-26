@@ -1,4 +1,4 @@
-# this module converts the JSON file to dataframe
+# This module converts the JSON data received from request to dataframe.
 import os
 import pandas as pd
 import json
@@ -33,6 +33,7 @@ class Loader:
                     self.loaded_df.rename(columns={col:std_key}, inplace=True)
                     break
 
+        # The original user columns and mapped and standardized columns are printed.
         print(f"The old columns were:\n{user_col}")
         print(f"The updated columns are:{self.loaded_df.columns}")
 

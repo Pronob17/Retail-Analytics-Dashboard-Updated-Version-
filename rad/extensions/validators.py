@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-# Pydantic schema from Authentication
+# Pydantic schema from Authentication.
 class AuthPydantic(BaseModel):
     """
     DATA VALIDATOR: AUTHENTICATION
@@ -11,7 +11,7 @@ class AuthPydantic(BaseModel):
     password: str
 
 
-# Helper class schema for KPI and ML on the real transaction item
+# Helper class schema for KPI and ML on the real transaction item.
 class TransactionItem(BaseModel):
     """
     DATA VALIDATOR: RETAIL TRANSACTION UNIT
@@ -29,7 +29,7 @@ class TransactionItem(BaseModel):
     # Add any other fields that might appear
 
 
-# Pydantic schema for KPIs
+# Pydantic schema for KPIs.
 class KPIPydantic(BaseModel):
     """
     DATA VALIDATOR: ANALYTICS REQUEST
@@ -41,7 +41,7 @@ class KPIPydantic(BaseModel):
     transactions: list[TransactionItem]
 
 
-# Pydantic schema for Machine Learning (incase another file upload required for analysis of machine learning)
+# Pydantic schema for Machine Learning (incase another file upload required for analysis of machine learning).
 class MLPydantic(BaseModel):
     """
     DATA VALIDATOR: MACHINE LEARNING INPUT

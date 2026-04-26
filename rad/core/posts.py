@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, current_user
 
 from ..extensions import db, Post
 
-# Initializing the Blueprint with a URL prefix to keep the API structure modular
+# Initializing the Blueprint with a URL prefix to keep the API structure modular.
 post_bp = Blueprint('posts', __name__, url_prefix='/posts')
 
 

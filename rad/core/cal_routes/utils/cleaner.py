@@ -10,16 +10,23 @@ class Cleaner:
         pass
 
     def basic_cleaner_func(self, loaded_df):
+        """
+        Cleans the dataframe by handling types, identifying feature roles,
+        and imputing missing values using Scikit-Learn pipelines.
+        :return: cleaned dataframe
+        """
+        # GOOD: Guard clause for empty or invalid inputs
         if not isinstance(loaded_df, pd.DataFrame) or loaded_df.empty:
             return pd.DataFrame()
 
         # Take the copy of the dataframe
         df = loaded_df.copy()
 
-        # Convert Date to datetime - this is the missing step
+        # TIP: Converting to datetime early is smart for downstream feature engineering.
         if 'Date' in df.columns:
             df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
 
+        # Logic to separate ID columns (metadata) from Features.
         # get id column
         all_id_columns = [col for col in df.columns if "ID" in col]
 
@@ -32,6 +39,7 @@ class Cleaner:
         # convert the convertable numerical column
         num_col = []
         cat_col = []
+        # LOGIC CHECK: Dynamic type inference.
         for col in numerical_categorical_columns:
             converted = pd.to_numeric(df[col], errors='coerce')
 
@@ -46,6 +54,9 @@ class Cleaner:
                 cat_col.append(col)
 
         # STARTING THE IMPUTATION
+        # TRANSFORMERS
+        # NOTE: SimpleImputer with 'mean' returns floats.
+        # If your data had integers, they will stay floats after this.
         # numerical transformation
         numerical_transformer = Pipeline(steps=[
             ('imputer', SimpleImputer(strategy='mean'))
@@ -66,14 +77,24 @@ class Cleaner:
         processed_array = preprocessor.fit_transform(df)
 
         # convert to dataframe
+        # WARNING: processed_df changes the original column order to [num_cols, cat_cols]
         processed_df = pd.DataFrame(processed_array, columns=num_col + cat_col)
 
         # add the id columns
+        # REASSEMBLY
+        # Using reset_index(drop=True) is crucial here to prevent alignment issues—good job.
         processed_final_df = pd.concat([df[all_id_columns].reset_index(drop=True), processed_df], axis=1)
-        cleaned_df = pd.concat([processed_final_df, df['Date'].reset_index(drop=True)], axis=1)
+
+        # Ensure 'Date' exists before trying to concat it back to avoid KeyErrors
+        if 'Date' in df.columns:
+            cleaned_df = pd.concat([processed_final_df, df['Date'].reset_index(drop=True)], axis=1)
+        else:
+            cleaned_df = processed_final_df
 
         # Ensure key columns have correct types
-        df["TransactionID"] = df["TransactionID"].astype(str)
-        df["CustomerID"] = df["CustomerID"].astype(str)
+        if "TransactionID" in cleaned_df.columns:
+            cleaned_df["TransactionID"] = cleaned_df["TransactionID"].astype(str)
+        if "CustomerID" in cleaned_df.columns:
+            cleaned_df["CustomerID"] = cleaned_df["CustomerID"].astype(str)
 
         return cleaned_df

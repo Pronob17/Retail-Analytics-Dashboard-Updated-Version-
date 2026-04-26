@@ -92,7 +92,7 @@ def create_app(test_config=None):
                 4. If found, the User object is attached to the request context.
                    This enables the use of `current_user` in any @jwt_required() route.
                 """
-        # identity represents the 'sub' claim in the JWT payload
+        # identity represents the 'sub' claim in the JWT payload.
         identity = jwt_data['sub']
         try:
             # We cast to int() because JWT claims are often stored as strings;
@@ -103,18 +103,19 @@ def create_app(test_config=None):
             # returning None will trigger a 401 Unauthorized automatically.
             return None
 
-    # connecting the database
+    # Initializing the db database and connecting the database here to 'app' object.
     db.init_app(app)
 
-    # connecting the migrate object
+    # Initializing the migrate instance and connecting the migrate object to 'app' object.
     migrate.init_app(app, db)
 
-    # registering authorization, posts and calculation blueprint
+    # Registering authorization, posts and calculation blueprint to 'app' instance object.
     app.register_blueprint(auth_bp)
     app.register_blueprint(post_bp)
     app.register_blueprint(calc_bp)
 
-    # base route link broadcasting in the base page of server
+    # Base route link broadcasting in the base page of server,
+    # for personal use currently but later needs to be removed preferably, we will see.
     @app.route('/', methods=['GET'])
     def index():
         return jsonify(
@@ -146,7 +147,7 @@ def create_app(test_config=None):
             }
         ), 200
 
-    # to check for the debug configuration testing
+    # To check for the debug configuration testing,
     # ── SYSTEM DIAGNOSTICS & ENVIRONMENT VALIDATION ──
     # This route acts as a 'Health Check' for the application's configuration state.
     # It allows for real-time verification of critical environment variables without

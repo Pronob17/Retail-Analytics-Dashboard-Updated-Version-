@@ -11,23 +11,32 @@ from ..utils import Loader, Cleaner
 
 
 def loader_cleaner_helper_func(data, route_selection):
+    """
+    This is a helper function whose purpose is:
+     1. To route the data based on the 'route_selection'.
+     2. Verify the data using Pydantic.
+     3. If the validation is successful, the loader and cleaner modules are used to get a cleaned dataframe.
+    :param data:
+    :param route_selection:
+    :return: cleaned_df, start_date, end_date
+    """
     pydantic_verified_data = None
 
     if route_selection == 'KPI':
-        # 2. Verify the data using Pydantic for KPI
+        # 1. Verify the data using Pydantic for KPI
         try:
             pydantic_verified_data = KPIPydantic(**data)
         except ValidationError as e:
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     elif route_selection == 'ML':
-        # 2. Verify the data using Pydantic for ML
+        # 1. Verify the data using Pydantic for ML
         try:
             pydantic_verified_data = MLPydantic(**data)
         except ValidationError as e:
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
-    # 3. Only if validation succeeds, we reach these lines
+    # 2. Only if validation succeeds, we reach these lines
     start_date = pydantic_verified_data.startDate
     end_date = pydantic_verified_data.endDate
     transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
