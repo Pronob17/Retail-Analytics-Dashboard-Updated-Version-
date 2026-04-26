@@ -1,15 +1,15 @@
-# all the flask extension objects are imported here for object creation
+# All the flask extension objects are imported here for object instance creation.
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_cors import CORS
 
 
-# the database object is created but is not connected to flask object yet
+# The database object instance is created but is not connected to flask 'app' object yet.
 db = SQLAlchemy()
-# similarly, jwt object is created without connection here to flask object
+# Similarly, jwt object is instantiated without connecting to flask object.
 jwt = JWTManager()
-# migrate object is created
+# Migrate object instance is created.
 migrate = Migrate()
-# cors object is created
+# CORS object instance is created.
 cors = CORS()
