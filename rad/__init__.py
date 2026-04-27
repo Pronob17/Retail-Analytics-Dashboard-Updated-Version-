@@ -45,7 +45,7 @@ def create_app(test_config=None):
         :return: Flask Application Object
         """
     # The WSGI application object is being created here that acts as the central registry.
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(__name__, instance_relative_config=False)
 
     # Data from the config.py file is added here, that configures the various parameters for security, database url etc.
     app.config.from_object(Config)
@@ -98,7 +98,7 @@ def create_app(test_config=None):
         try:
             # We cast to int() because JWT claims are often stored as strings;
             # User.query.get() is an O(1) operation if the user is already in the session.
-            return User.query.get(int(identity))
+            return db.session.get(User, int(identity))
         except (ValueError, TypeError):
             # If the ID is malformed or the user was deleted from the DB,
             # returning None will trigger a 401 Unauthorized automatically.
