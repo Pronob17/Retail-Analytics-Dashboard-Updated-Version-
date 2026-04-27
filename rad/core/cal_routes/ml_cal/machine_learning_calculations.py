@@ -11,6 +11,9 @@ from sklearn.linear_model import Ridge
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 import pandas as pd
 
+import logging
+logger = logging.getLogger(__name__)
+
 
 class MachineLearningCalculations:
     def __init__(self):
@@ -22,6 +25,7 @@ class MachineLearningCalculations:
                 Calculates the sales forecasting for test data and most importantly, the next day's Final Amount.
                 :return: a dictionary with sales forcast
         """
+        logger.info('Machine Learning Calculation fetched successfully.')
         # take the copy of the item
         ml_linear_regression_df = cleaned_df.copy()
 
@@ -75,6 +79,7 @@ class MachineLearningCalculations:
             next_day_prediction = pipeline.predict(lifetime_avg_features)[0]
 
         except Exception as e:
+            logger.warning(f'Exception happened: {e}')
             print(e)
             train_score = 0
             test_score = 0
