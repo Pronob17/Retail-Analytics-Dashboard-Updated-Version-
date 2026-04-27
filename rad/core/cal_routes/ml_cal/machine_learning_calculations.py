@@ -71,7 +71,7 @@ class MachineLearningCalculations:
             next_day = f'{(last_day + pd.Timedelta(days=1)).date():%d-%m-%Y}'
 
             # average features for prediction
-            lifetime_avg_features = X.mean().values.reshape(1, -1)
+            lifetime_avg_features = pd.DataFrame([X.mean()], columns=X.columns)
             next_day_prediction = pipeline.predict(lifetime_avg_features)[0]
 
         except Exception as e:
@@ -84,7 +84,7 @@ class MachineLearningCalculations:
         sales_forecast_dict = {
             'Train R2 Score': round(train_score, 4),
             'Test R2 Score': round(test_score, 4),
-            'Reliability Percentage': f"{round(((train_score + test_score) / 2), 2) * 100}%",
+            'Reliability Percentage': f"{round(max(0, test_score) * 100, 2)}%",
             'Next Day': next_day,
             'Next Day Predictions': next_day_prediction,
         }
