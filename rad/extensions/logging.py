@@ -15,9 +15,9 @@ def setup_logging(app):
     os.makedirs(log_dir, exist_ok=True)
     log_file = os.path.join(log_dir, 'rad.log')
 
-    # Create a clean formatter
+    # New and improved formatter
     formatter = logging.Formatter(
-        '%(asctime)s | %(levelname)-8s | %(name)s | %(message)s'
+        '%(asctime)s | %(levelname)-8s | %(name)s | %(funcName)s:%(lineno)d | %(message)s'
     )
 
     # Console Handler
@@ -51,6 +51,10 @@ def setup_logging(app):
     app.logger.addHandler(console_handler)
     app.logger.addHandler(file_handler)
     app.logger.setLevel(logging.INFO)
+
+    # CRITICAL: Stop duplication. Messages won't bubble up to the root logger
+    # because the app.logger already handled sending them to console and file.
+    app.logger.propagate = False
 
     # Final confirmation
     app.logger.info("=== RAD Logging System Initialized ===")

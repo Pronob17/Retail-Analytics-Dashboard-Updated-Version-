@@ -16,7 +16,9 @@ from .extensions import (
     migrate,
     cors,
     User,
-    setup_logging
+    setup_logging,
+    register_error_handlers
+
 )
 # From the core package we have imported the blueprints to be registered here and hence register the operations to the
 # 'app' Flask application object.
@@ -178,6 +180,9 @@ def create_app(test_config=None):
     # Setting up the logging
     setup_logging(app)
 
+    # Setting up the error handling
+    register_error_handlers(app)
+
     # Log Successful app startup
     app.logger.info('RAD Application Factory completed successfully.')
     app.logger.info(f'Registered Blueprints: auth, posts, calculations')
@@ -194,6 +199,10 @@ def create_app(test_config=None):
     # The factory now returns this fully-equipped 'app' object to the caller
     # (usually the 'run.py' entry point or a WSGI server like Gunicorn/Waitress),
     # ready to begin listening for incoming HTTP traffic.
+
+    @app.route('/test-error')
+    def test_error():
+        return 1 / 0  # This triggers a crash
 
     return app
 
