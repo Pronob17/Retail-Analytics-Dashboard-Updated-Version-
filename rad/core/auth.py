@@ -45,6 +45,10 @@ from pydantic import ValidationError
 # AuthPydantic class (that verifies the data using Pydantic library)
 from ..extensions import db, User, AuthPydantic
 
+# Setting up the logging in auth file
+import logging
+logger = logging.getLogger(__name__)
+
 # creating the auth_bp blueprint object
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -56,6 +60,7 @@ ph = PasswordHasher(
     hash_len=32,
     salt_len=16
 )
+
 
 
 @auth_bp.route('/register', methods=['POST'])
@@ -89,30 +94,41 @@ def register():
        - Returns 201 'Created' to confirm the successful birth of the resource.
     :return: 'response' JSON object
     """
+    logger.info("Registration attempt received")
     data = request.get_json() or {}
 
     try:
         auth_data = AuthPydantic(**data)
     except ValidationError as e:
+        logger.warning("Registration validation failed: %s", e.errors())
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
     password = auth_data.password
 
     if not username or not password:
+        logger.warning("Registration failed: username or password missing")
         return jsonify({"error": "Username and Password are required"}), 400
 
     if User.query.filter_by(username=username).first():
+        logger.warning("Registration failed: username '%s' already exists", username)
         return jsonify({"error": f"Username '{username}' already taken"}), 409
 
-    new_user = User(
-        username=username,
-        password=ph.hash(password)          # ← Argon2
-    )
-    db.session.add(new_user)
-    db.session.commit()
+    try:
+        new_user = User(
+            username=username,
+            password=ph.hash(password)
+        )
+        db.session.add(new_user)
+        db.session.commit()
 
-    return jsonify({"message": "User created", "username": username}), 201
+        logger.info("User registered successfully: %s (ID: %s)", username, new_user.id)
+        return jsonify({"message": "User created", "username": username}), 201
+
+    except Exception as e:
+        logger.error("Unexpected error during user registration", exc_info=True)
+        db.session.rollback()
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @auth_bp.route('/login', methods=['POST'])
@@ -147,29 +163,39 @@ def login():
 
     :return: 'response' JSON object (with embedded secure cookies)
     """
+    logger.info("Login attempt received")
     data = request.get_json() or {}
 
     try:
         auth_data = AuthPydantic(**data)
     except ValidationError as e:
+        logger.warning("Login validation failed: %s", e.errors())
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
     password = auth_data.password
 
     if not username or not password:
+        logger.warning("Login failed: username or password missing")
         return jsonify({"error": "Username and Password are required"}), 400
 
     user = User.query.filter_by(username=username).first()
 
     if not user:
+        logger.warning("Login failed: user '%s' not found", username)
         return jsonify({"error": "Invalid credentials"}), 401
 
     try:
-        ph.verify(user.password, password)      # ← Argon2 verify
+        ph.verify(user.password, password)
+        logger.info("Password verification successful for user: %s", username)
     except exceptions.VerifyMismatchError:
+        logger.warning("Login failed: incorrect password for user '%s'", username)
         return jsonify({"error": "Invalid credentials"}), 401
+    except Exception as e:
+        logger.error("Argon2 verification error", exc_info=True)
+        return jsonify({"error": "Internal server error"}), 500
 
+    # Token creation
     access_token_created = create_access_token(identity=str(user.id))
     refresh_token_created = create_refresh_token(identity=str(user.id))
 
@@ -185,6 +211,7 @@ def login():
     set_access_cookies(resp, access_token_created)
     set_refresh_cookies(resp, refresh_token_created)
 
+    logger.info("User logged in successfully: %s (ID: %s)", username, user.id)
     return resp, 200
 
 
@@ -210,10 +237,14 @@ def logout():
 
     :return: 'response' JSON object (with 'Clear-Cookie' headers)
     """
+    logger.info("Logout request received for user ID: %s", current_user.id if current_user else "Unknown")
+
     resp = jsonify({
         "message": "Logged out successfully."
     })
     unset_jwt_cookies(resp)                     # Clears cookies
+
+    logger.info("User logged out successfully")
     return resp, 200
 
 
@@ -246,7 +277,10 @@ def profile():
     :return: 'response' JSON object (User Profile Data)
     """
     if current_user is None:
+        logger.warning("Profile access failed: current_user is None")
         return jsonify({"error": "User not found"}), 404
+
+    logger.info("Profile accessed by user: %s (ID: %s)", current_user.username, current_user.id)
 
     return jsonify({
         "id": current_user.id,
@@ -283,11 +317,14 @@ def refresh_token():
     :return: 'response' JSON object (with updated Access-Cookie)
     """
     identity = get_jwt_identity()
+    logger.info("Token refresh requested for user ID: %s", identity)
+
     new_access_token = create_access_token(identity=identity)
 
     resp = jsonify({"message": "Access token refreshed"})
     set_access_cookies(resp, new_access_token)
 
+    logger.info("Access token refreshed successfully for user ID: %s", identity)
     return resp, 200
 
 

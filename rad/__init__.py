@@ -15,7 +15,8 @@ from .extensions import (
     jwt,
     migrate,
     cors,
-    User
+    User,
+    setup_logging
 )
 # From the core package we have imported the blueprints to be registered here and hence register the operations to the
 # 'app' Flask application object.
@@ -174,6 +175,13 @@ def create_app(test_config=None):
             "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
         })
 
+    # Setting up the logging
+    setup_logging(app)
+
+    # Log Successful app startup
+    app.logger.info('RAD Application Factory completed successfully.')
+    app.logger.info(f'Registered Blueprints: auth, posts, calculations')
+
     # =========================================================================
     # FINAL ASSEMBLY COMPLETE: Return the Application Instance
     # =========================================================================
@@ -186,6 +194,7 @@ def create_app(test_config=None):
     # The factory now returns this fully-equipped 'app' object to the caller
     # (usually the 'run.py' entry point or a WSGI server like Gunicorn/Waitress),
     # ready to begin listening for incoming HTTP traffic.
+
     return app
 
 

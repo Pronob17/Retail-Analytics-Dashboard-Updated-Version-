@@ -1,4 +1,6 @@
 import pandas as pd
+import logging
+logger = logging.getLogger(__name__)
 
 
 class BasicCalculations:
@@ -20,6 +22,7 @@ class BasicCalculations:
         :param end_date:
         :return: result as dictionary
         """
+        logger.info('KPI calculation is accessed successfully.')
         # convert to pandas datetime to make sure it's in datetime format
         start_date_pd = pd.to_datetime(start_date)
         end_date_pd = pd.to_datetime(end_date)
@@ -46,6 +49,7 @@ class BasicCalculations:
                     )
                     self.total_sales = line_total.sum()
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
 
         # Calculating gross profit margin
@@ -55,24 +59,28 @@ class BasicCalculations:
                 cogs = (filtered_df['Quantity'] * filtered_df['CostPrice']).sum()
                 self.gross_profit_margin = (revenue - cogs) / revenue * 100 if revenue > 0 else 0
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
 
         # Calculating total customers
         try:
             self.total_customers = filtered_df['CustomerID'].nunique()
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
 
         # Calculating customer frequency
         try:
             self.customer_frequency = filtered_df['TransactionID'].nunique() / filtered_df['CustomerID'].nunique()
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
 
         # Calculating average order value
         try:
             self.average_order_value = filtered_df['FinalAmount'].sum() / filtered_df['TransactionID'].nunique()
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
             self.average_order_value = 0
 
@@ -86,6 +94,7 @@ class BasicCalculations:
 
             self.average_days_between_purchases = df_sorted['DaysBetween'].dropna().mean()
         except Exception as e:
+            logger.warning(f'Received exception in KPI: {e}')
             print(e)
 
         # creating the dictionary payload

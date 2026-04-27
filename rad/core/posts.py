@@ -3,6 +3,10 @@ from flask_jwt_extended import jwt_required, current_user
 
 from ..extensions import db, Post
 
+# Setting up the logging in post file
+import logging
+logger = logging.getLogger(__name__)
+
 # Initializing the Blueprint with a URL prefix to keep the API structure modular.
 post_bp = Blueprint('posts', __name__, url_prefix='/posts')
 
@@ -13,6 +17,7 @@ def get_posts():
     Retrieves all blog posts from the database ordered by newest first.
     :return: 'response' JSON list of post objects
     """
+    logger.info('Request to get all the posts received.')
     posts = Post.query.order_by(Post.created.desc()).all()
     return jsonify([{
             "id": p.id,
@@ -31,6 +36,7 @@ def create_post():
     Creates a new post and binds it to the authenticated user.
     :return: 'response' JSON object confirming creation
     """
+    logger.info(f'Request to create post received by user: {current_user.username}')
     data = request.get_json() or {}
     title = data.get('title')
     body = data.get('body')
@@ -62,6 +68,7 @@ def get_post(post_id):
     Fetches a single post by its Primary Key.
     :return: 'response' JSON object of the specific post
     """
+    logger.info(f'Request to get post: {post_id} received.')
     post = Post.query.get_or_404(post_id)
     return jsonify({
         "id": post.id,
@@ -80,10 +87,12 @@ def update_post(post_id):
     Performs a partial update on a post after verifying authorship.
     :return: 'response' JSON object with updated fields
     """
+    logger.info(f'Request to update post received by user: {current_user.username} on post: {post_id}')
     post = Post.query.get_or_404(post_id)
 
     # Security check: only the author can modify the post
     if post.author_id != current_user.id:
+        logger.warning('User not authorised to update the post.')
         return jsonify({
             "error": "You are not authorized to update this post"
         }), 403
@@ -92,6 +101,7 @@ def update_post(post_id):
 
     # If no meaningful data is sent → return early
     if not data:
+        logger.warning('No update data provided (title or body expected)')
         return jsonify({
             "error": "No update data provided (title or body expected)"
         }), 400
