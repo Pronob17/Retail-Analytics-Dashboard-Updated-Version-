@@ -20,7 +20,7 @@ class MachineLearningCalculations:
         """
                 Imputes and scales the cleaned_date_main_df dataframe using SimpleImputer for the numerical columns and scales it too.
                 Calculates the sales forecasting for test data and most importantly, the next day's Final Amount.
-                :return: sales_forecast_dict
+                :return: a dictionary with sales forcast
         """
         # take the copy of the item
         ml_linear_regression_df = cleaned_df.copy()
