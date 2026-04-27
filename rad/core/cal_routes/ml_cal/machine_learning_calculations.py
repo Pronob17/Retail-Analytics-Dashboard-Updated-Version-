@@ -64,7 +64,7 @@ class MachineLearningCalculations:
             test_df.set_index('Date', inplace=True)
 
             # monthly resample
-            monthly_df = test_df.resample('M').sum(numeric_only=True).reset_index()
+            monthly_df = test_df.resample('ME').sum(numeric_only=True).reset_index()
 
             # next day forecast
             last_day = ml_linear_regression_df['Date'].max()
