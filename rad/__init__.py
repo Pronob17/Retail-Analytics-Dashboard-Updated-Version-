@@ -50,11 +50,9 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=False)
 
     # Data from the config.py file is added here, that configures the various parameters for security, database url etc.
-    app.config.from_object(Config)
-
     # First it checks if there is any test_config file, if not then the main config.py is used.
     if test_config is None:
-        app.config.from_pyfile('config.py', silent=True)
+        app.config.from_object(Config)
     else:
         app.config.from_mapping(test_config)
 
