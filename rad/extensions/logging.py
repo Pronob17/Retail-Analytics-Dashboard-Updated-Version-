@@ -3,6 +3,7 @@ import logging
 import sys
 import os
 from logging.handlers import RotatingFileHandler
+from datetime import datetime
 
 
 def setup_logging(app):
@@ -14,6 +15,14 @@ def setup_logging(app):
     log_dir = os.path.join(app.instance_path, 'logs')
     os.makedirs(log_dir, exist_ok=True)
     log_file = os.path.join(log_dir, 'rad.log')
+
+    # --- INSERT THE BREAK HERE ---
+    now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    with open(log_file, 'a', encoding='utf-8') as f:
+        f.write(f"\n{'=' * 120}\n")
+        f.write(f"{' ' * 30}LOGGING SYSTEM STARTING: {now} | RAD App{' ' * 30}\n")
+        f.write(f"{'=' * 120}\n")
+    # ------------------------------
 
     # New and improved formatter
     formatter = logging.Formatter(
@@ -57,7 +66,6 @@ def setup_logging(app):
     app.logger.propagate = False
 
     # Final confirmation
-    app.logger.info("=== RAD Logging System Initialized ===")
     app.logger.info(f"Log file: {log_file}")
     app.logger.info(f"Environment: {'TEST' if getattr(app.config, 'TESTING', False) else 'DEVELOPMENT'}")
 
