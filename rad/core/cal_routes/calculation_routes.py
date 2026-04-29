@@ -1,5 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, current_user
+import logging
+logger = logging.getLogger(__name__)
 
 from .utils import data_service_orchestrator
 from .basic_cal import BasicCalculations
@@ -15,6 +17,7 @@ def kpi():
     Calculate retail KPIs from transaction data in given date range.
     :return: JSON file
     """
+    logger.info('KPI route called...')
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
@@ -35,6 +38,7 @@ def ml():
     Calculate machine learning operations from transaction data.
     :return: JSON file
     """
+    logger.info('ML route called...')
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 

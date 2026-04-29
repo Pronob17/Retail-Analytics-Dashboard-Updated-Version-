@@ -25,7 +25,6 @@ class MachineLearningCalculations:
                 Calculates the sales forecasting for test data and most importantly, the next day's Final Amount.
                 :return: a dictionary with sales forcast
         """
-        logger.info('Machine Learning Calculation fetched successfully.')
         # take the copy of the item
         ml_linear_regression_df = cleaned_df.copy()
 

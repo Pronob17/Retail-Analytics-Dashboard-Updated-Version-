@@ -22,7 +22,6 @@ class BasicCalculations:
         :param end_date:
         :return: result as dictionary
         """
-        logger.info('KPI calculation is accessed successfully.')
         # convert to pandas datetime to make sure it's in datetime format
         start_date_pd = pd.to_datetime(start_date)
         end_date_pd = pd.to_datetime(end_date)
