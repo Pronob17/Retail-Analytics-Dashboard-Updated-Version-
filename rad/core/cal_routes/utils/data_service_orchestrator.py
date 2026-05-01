@@ -1,5 +1,7 @@
 from flask import jsonify
 from pydantic import ValidationError
+import logging
+logger = logging.getLogger(__name__)
 
 from ....extensions import (
     db,
@@ -20,6 +22,7 @@ def loader_cleaner_helper_func(data, route_selection):
     :param route_selection:
     :return: cleaned_df, start_date, end_date
     """
+    logger.info('Loader & Cleaner Helper function starts...')
     pydantic_verified_data = None
 
     if route_selection == 'KPI':
@@ -27,6 +30,7 @@ def loader_cleaner_helper_func(data, route_selection):
         try:
             pydantic_verified_data = KPIPydantic(**data)
         except ValidationError as e:
+            logger.warning(f'Validation failed: {e.errors()}')
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     elif route_selection == 'ML':
@@ -34,6 +38,7 @@ def loader_cleaner_helper_func(data, route_selection):
         try:
             pydantic_verified_data = MLPydantic(**data)
         except ValidationError as e:
+            logger.warning(f'Validation failed: {e.errors()}')
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     # 2. Only if validation succeeds, we reach these lines
@@ -53,4 +58,5 @@ def loader_cleaner_helper_func(data, route_selection):
     # performing the basic cleaning by passing the dataframe df
     cleaned_df = cleaner.basic_cleaner_func(loaded_df)
 
+    logger.info('Loader & Cleaner Helper function ends.')
     return cleaned_df, start_date, end_date

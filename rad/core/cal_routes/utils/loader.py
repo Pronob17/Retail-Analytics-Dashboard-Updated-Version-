@@ -2,6 +2,8 @@
 import os
 import pandas as pd
 import json
+import logging
+logger = logging.getLogger(__name__)
 
 
 class Loader:
@@ -12,6 +14,7 @@ class Loader:
         """
         Converts list of transaction dicts → DataFrame with standardized columns
         """
+        logger.info('Loader function entered...')
         # ─── Column standardization ──────────────────────────────────────────────
         cur_loc = os.getcwd()
         mapped_json_file = os.path.join(cur_loc, 'columns_dictionary_restricted.json')
@@ -37,4 +40,5 @@ class Loader:
         print(f"The old columns were:\n{user_col}")
         print(f"The updated columns are:{self.loaded_df.columns}")
 
+        logger.info('Loader function exited.')
         return self.loaded_df

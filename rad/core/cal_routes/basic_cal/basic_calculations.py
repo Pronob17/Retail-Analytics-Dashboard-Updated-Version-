@@ -38,7 +38,9 @@ class BasicCalculations:
         # Calculating total sales
         try:
             if 'FinalAmount' in filtered_df.columns:
+
                 self.total_sales = filtered_df['FinalAmount'].sum()
+                logger.info('Final Amount calculated successfully.')
             else:
                 if all(col in filtered_df.columns for col in ['SellingPrice', 'Quantity', 'DiscountPercent']):
                     line_total = (
@@ -47,6 +49,7 @@ class BasicCalculations:
                             * (1 - filtered_df['DiscountPercent'].fillna(0) / 100)
                     )
                     self.total_sales = line_total.sum()
+                    logger.info('Final Amount calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)
@@ -57,6 +60,7 @@ class BasicCalculations:
                 revenue = filtered_df['FinalAmount'].sum()
                 cogs = (filtered_df['Quantity'] * filtered_df['CostPrice']).sum()
                 self.gross_profit_margin = (revenue - cogs) / revenue * 100 if revenue > 0 else 0
+                logger.info('Gross profit margin calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)
@@ -64,6 +68,7 @@ class BasicCalculations:
         # Calculating total customers
         try:
             self.total_customers = filtered_df['CustomerID'].nunique()
+            logger.info('Total customers calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)
@@ -71,6 +76,7 @@ class BasicCalculations:
         # Calculating customer frequency
         try:
             self.customer_frequency = filtered_df['TransactionID'].nunique() / filtered_df['CustomerID'].nunique()
+            logger.info('Customer frequency calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)
@@ -78,6 +84,7 @@ class BasicCalculations:
         # Calculating average order value
         try:
             self.average_order_value = filtered_df['FinalAmount'].sum() / filtered_df['TransactionID'].nunique()
+            logger.info('Average order value calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)
@@ -92,6 +99,7 @@ class BasicCalculations:
             df_sorted['DaysBetween'] = (df_sorted['Date'] - df_sorted['PrevDate']).dt.days
 
             self.average_days_between_purchases = df_sorted['DaysBetween'].dropna().mean()
+            logger.info('Average days between purchases calculated successfully.')
         except Exception as e:
             logger.warning(f'Received exception in KPI: {e}')
             print(e)

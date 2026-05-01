@@ -17,7 +17,7 @@ def kpi():
     Calculate retail KPIs from transaction data in given date range.
     :return: JSON file
     """
-    logger.info('KPI route called...')
+    logger.info('KPI route entered...')
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
@@ -27,6 +27,8 @@ def kpi():
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
     kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date)
+
+    logger.info('KPI route exited.')
 
     return jsonify(kpi_result)
 
@@ -38,7 +40,7 @@ def ml():
     Calculate machine learning operations from transaction data.
     :return: JSON file
     """
-    logger.info('ML route called...')
+    logger.info('ML route entered...')
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
@@ -57,6 +59,7 @@ def ml():
         #"Customer Lifetime Value": ml_customer_lifetime_value
     }
 
+    logger.info('ML route exited.')
     return jsonify(ml_result)
 
 

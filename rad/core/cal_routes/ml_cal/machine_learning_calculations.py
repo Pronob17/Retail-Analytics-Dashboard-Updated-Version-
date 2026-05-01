@@ -25,6 +25,7 @@ class MachineLearningCalculations:
                 Calculates the sales forecasting for test data and most importantly, the next day's Final Amount.
                 :return: a dictionary with sales forcast
         """
+        logger.info('Sales forcasting function entered...')
         # take the copy of the item
         ml_linear_regression_df = cleaned_df.copy()
 
@@ -76,6 +77,7 @@ class MachineLearningCalculations:
             # average features for prediction
             lifetime_avg_features = pd.DataFrame([X.mean()], columns=X.columns)
             next_day_prediction = pipeline.predict(lifetime_avg_features)[0]
+            logger.info('Next day prediction calculated successfully.')
 
         except Exception as e:
             logger.warning(f'Exception happened: {e}')
@@ -93,6 +95,7 @@ class MachineLearningCalculations:
             'Next Day Predictions': next_day_prediction,
         }
 
+        logger.info('Sales forcasting function exited.')
         return sales_forecast_dict
     def ml_customer_segmentation_func(self, cleaned_df):
         # perform customer segmentation operations

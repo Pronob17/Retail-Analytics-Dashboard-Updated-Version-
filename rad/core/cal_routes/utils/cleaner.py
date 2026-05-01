@@ -3,6 +3,8 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
+import logging
+logger = logging.getLogger(__name__)
 
 
 class Cleaner:
@@ -15,8 +17,10 @@ class Cleaner:
         and imputing missing values using Scikit-Learn pipelines.
         :return: cleaned dataframe
         """
+        logger.info('Cleaner function entered...')
         # GOOD: Guard clause for empty or invalid inputs
         if not isinstance(loaded_df, pd.DataFrame) or loaded_df.empty:
+            logger.warning('Empty or invalid data.')
             return pd.DataFrame()
 
         # Take the copy of the dataframe
@@ -97,4 +101,5 @@ class Cleaner:
         if "CustomerID" in cleaned_df.columns:
             cleaned_df["CustomerID"] = cleaned_df["CustomerID"].astype(str)
 
+        logger.info('Cleaner function exited.')
         return cleaned_df
