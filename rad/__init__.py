@@ -182,7 +182,7 @@ def create_app(test_config=None):
     register_error_handlers(app)
 
     # Log Successful app startup
-    app.logger.info('RAD Application Factory completed successfully.')
+    app.logger.info('RAD Application Factory created successfully.')
     app.logger.info(f'Registered Blueprints: auth, posts, calculations')
 
     # =========================================================================

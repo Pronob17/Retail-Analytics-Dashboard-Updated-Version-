@@ -10,6 +10,7 @@ from sklearn.metrics import davies_bouldin_score
 from sklearn.linear_model import Ridge
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 import pandas as pd
+import time
 
 import logging
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ class MachineLearningCalculations:
                 :return: a dictionary with sales forcast
         """
         logger.info('Sales forcasting function entered...')
+        start_time = time.time()
         # take the copy of the item
         ml_linear_regression_df = cleaned_df.copy()
 
@@ -95,6 +97,8 @@ class MachineLearningCalculations:
             'Next Day Predictions': next_day_prediction,
         }
 
+        duration = time.time() - start_time
+        logger.info(f"Sales forcasting done in {duration:.4f} seconds.")
         logger.info('Sales forcasting function exited.')
         return sales_forecast_dict
     def ml_customer_segmentation_func(self, cleaned_df):

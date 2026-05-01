@@ -1,6 +1,7 @@
 import pandas as pd
 import logging
 logger = logging.getLogger(__name__)
+import time
 
 
 class BasicCalculations:
@@ -22,6 +23,7 @@ class BasicCalculations:
         :param end_date:
         :return: result as dictionary
         """
+        start_time = time.time()
         # convert to pandas datetime to make sure it's in datetime format
         start_date_pd = pd.to_datetime(start_date)
         end_date_pd = pd.to_datetime(end_date)
@@ -117,5 +119,8 @@ class BasicCalculations:
         # rounding off the values to 2 decimal places
         for key, values in result.items():
             result[key] = round(values, 2)
+
+        duration = time.time() - start_time
+        logger.info(f"KPI Payload generated in {duration:.4f} seconds for {len(filtered_df)} rows.")
 
         return result
