@@ -24,6 +24,9 @@ def register_error_handlers(app):
         """Handles Valkey/Redis rate limit triggers"""
         app.logger.warning(f"Rate limit exceeded: {e.description}")
 
+        # Fallback logic to get the seconds remaining
+        retry_after = getattr(e, 'retry_after', None)
+
         # We return 429 (Too Many Requests)
         return jsonify(
             error="Rate Limit Exceeded",
@@ -31,7 +34,7 @@ def register_error_handlers(app):
             # e.description usually contains the "5 per hour" string
             limit=str(e.description),
             # This is key for the frontend countdown
-            retry_after=getattr(e, 'retry_after', None)
+            retry_after=retry_after if retry_after else "Please wait a moment"
         ), 429
 
     @app.errorhandler(Exception)
