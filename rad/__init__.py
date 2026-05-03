@@ -111,9 +111,6 @@ def create_app(test_config=None):
     # Initializing the migrate instance and connecting the migrate object to 'app' object.
     migrate.init_app(app, db)
 
-    # Initializing the limiter instance and connecting the limiter object to 'app' object.
-    limiter.init_app(app)
-
     # Registering authorization, posts and calculation blueprint to 'app' instance object.
     app.register_blueprint(auth_bp)
     app.register_blueprint(post_bp)
@@ -179,15 +176,19 @@ def create_app(test_config=None):
             "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
         })
 
-    # Setting up the logging
+    # ====================== FINAL SETUP ======================
+    # These must be called after blueprints are registered
+    # Setting up the logging first
     setup_logging(app)
-
     # Setting up the error handling
     register_error_handlers(app)
+    # Initializing the limiter instance and connecting the limiter object to 'app' object atlast.
+    limiter.init_app(app)
 
     # Log Successful app startup
     app.logger.info('RAD Application Factory created successfully.')
     app.logger.info(f'Registered Blueprints: auth, posts, calculations')
+    app.logger.info('Flask-Limiter initialized with Redis backend')
 
     # =========================================================================
     # FINAL ASSEMBLY COMPLETE: Return the Application Instance

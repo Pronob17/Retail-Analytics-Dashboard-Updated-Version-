@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request
 import traceback
 from flask_limiter.errors import RateLimitExceeded
 
@@ -21,21 +21,24 @@ def register_error_handlers(app):
 
     @app.errorhandler(RateLimitExceeded)
     def ratelimit_handler(e):
-        """Handles Valkey/Redis rate limit triggers"""
-        app.logger.warning(f"Rate limit exceeded: {e.description}")
+        """Simple and reliable rate limit handler"""
+        app.logger.warning(f"Rate limit exceeded for IP {request.remote_addr}: {e.description}")
 
-        # Fallback logic to get the seconds remaining
-        retry_after = getattr(e, 'retry_after', None)
+        # Use a safe default (60 seconds) since exact time is often not available
+        retry_after = 60
 
-        # We return 429 (Too Many Requests)
-        return jsonify(
-            error="Rate Limit Exceeded",
-            message="Too many attempts. Please slow down.",
-            # e.description usually contains the "5 per hour" string
-            limit=str(e.description),
-            # This is key for the frontend countdown
-            retry_after=retry_after if retry_after else "Please wait a moment"
-        ), 429
+        response = jsonify({
+            "error": "Rate Limit Exceeded",
+            "message": "Too many requests. Please slow down.",
+            "limit": str(e.description),
+            "retry_after_seconds": retry_after,
+            "retry_after": f"Please try again after {retry_after} seconds."
+        })
+
+        # Add standard HTTP header (important for frontend)
+        response.headers['Retry-After'] = str(retry_after)
+
+        return response, 429
 
     @app.errorhandler(Exception)
     def handle_exception(e):

@@ -26,5 +26,5 @@ limiter = Limiter(
     storage_uri="redis://localhost:6379",
     strategy="fixed-window",
     headers_enabled=True,            # This forces the inclusion of Retry-After headers
-    swallow_errors=False
+    swallow_errors=False            # Set True in productions to prevent errors to crash request
 )

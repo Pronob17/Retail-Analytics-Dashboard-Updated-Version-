@@ -13,7 +13,7 @@ calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
 
 @calc_bp.route('/kpi', methods=['POST'])
 @jwt_required()
-@limiter.limit('10 per minute')
+@limiter.limit('20 per hour')
 def kpi():
     """
     Calculate retail KPIs from transaction data in given date range.
@@ -37,7 +37,7 @@ def kpi():
 
 @calc_bp.route('/ml', methods=['POST'])
 @jwt_required()
-@limiter.limit('10 per minute')
+@limiter.limit('20 per hour')
 def ml():
     """
     Calculate machine learning operations from transaction data.
