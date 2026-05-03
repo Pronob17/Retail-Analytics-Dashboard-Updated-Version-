@@ -1,7 +1,11 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
 
-from ..extensions import db, Post
+from ..extensions import (
+    db,
+    Post,
+    limiter
+)
 
 # Setting up the logging in post file
 import logging
@@ -12,6 +16,7 @@ post_bp = Blueprint('posts', __name__, url_prefix='/posts')
 
 
 @post_bp.route('/', methods=['GET'])
+@limiter.limit("5 per minute")
 def get_posts():
     """
     Retrieves all blog posts from the database ordered by newest first.
@@ -31,6 +36,7 @@ def get_posts():
 
 @post_bp.route('/', methods=['POST'])
 @jwt_required()
+@limiter.limit("5 per minute")
 def create_post():
     """
     Creates a new post and binds it to the authenticated user.
@@ -63,6 +69,7 @@ def create_post():
 
 
 @post_bp.route('/<int:post_id>', methods=['GET'])
+@limiter.limit("5 per minute")
 def get_post(post_id):
     """
     Fetches a single post by its Primary Key.
@@ -82,6 +89,7 @@ def get_post(post_id):
 
 @post_bp.route('/<int:post_id>', methods=['PUT'])
 @jwt_required()
+@limiter.limit("5 per minute")
 def update_post(post_id):
     """
     Performs a partial update on a post after verifying authorship.
@@ -143,6 +151,7 @@ def update_post(post_id):
 
 @post_bp.route('/<int:post_id>', methods=['DELETE'])
 @jwt_required()
+@limiter.limit("5 per minute")
 def delete_post(post_id):
     """
     Removes a post from the database after verifying ownership.
@@ -168,6 +177,7 @@ def delete_post(post_id):
 # In blog.py (or create my.py / user.py blueprint later)
 @post_bp.route('/my', methods=['GET'])
 @jwt_required()
+@limiter.limit("5 per minute")
 def get_my_posts():
     """
     Filters the posts to only show those belonging to the logged-in user.

@@ -17,7 +17,8 @@ from .extensions import (
     cors,
     User,
     setup_logging,
-    register_error_handlers
+    register_error_handlers,
+    limiter
 
 )
 # From the core package we have imported the blueprints to be registered here and hence register the operations to the
@@ -109,6 +110,9 @@ def create_app(test_config=None):
 
     # Initializing the migrate instance and connecting the migrate object to 'app' object.
     migrate.init_app(app, db)
+
+    # Initializing the limiter instance and connecting the limiter object to 'app' object.
+    limiter.init_app(app)
 
     # Registering authorization, posts and calculation blueprint to 'app' instance object.
     app.register_blueprint(auth_bp)

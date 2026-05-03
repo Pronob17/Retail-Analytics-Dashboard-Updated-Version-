@@ -6,12 +6,14 @@ logger = logging.getLogger(__name__)
 from .utils import data_service_orchestrator
 from .basic_cal import BasicCalculations
 from .ml_cal import MachineLearningCalculations
+from ...extensions import limiter
 
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
 
 
 @calc_bp.route('/kpi', methods=['POST'])
 @jwt_required()
+@limiter.limit('10 per minute')
 def kpi():
     """
     Calculate retail KPIs from transaction data in given date range.
@@ -35,6 +37,7 @@ def kpi():
 
 @calc_bp.route('/ml', methods=['POST'])
 @jwt_required()
+@limiter.limit('10 per minute')
 def ml():
     """
     Calculate machine learning operations from transaction data.

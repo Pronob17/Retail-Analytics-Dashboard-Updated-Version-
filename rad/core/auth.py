@@ -43,7 +43,12 @@ from pydantic import ValidationError
 
 # taking all the db (SQLAlchemy object), User class (database model schema) and
 # AuthPydantic class (that verifies the data using Pydantic library)
-from ..extensions import db, User, AuthPydantic
+from ..extensions import (
+    db,
+    User,
+    AuthPydantic,
+    limiter
+)
 
 # Setting up the logging in auth file
 import logging
@@ -64,6 +69,7 @@ ph = PasswordHasher(
 
 
 @auth_bp.route('/register', methods=['POST'])
+@limiter.limit('5 per hour')
 def register():
     """
     MECHANICAL WORKFLOW: USER REGISTRATION
@@ -132,6 +138,7 @@ def register():
 
 
 @auth_bp.route('/login', methods=['POST'])
+@limiter.limit('5 per hour')
 def login():
     """
     MECHANICAL WORKFLOW: USER AUTHENTICATION & SESSION ISSUANCE
@@ -217,6 +224,7 @@ def login():
 
 @auth_bp.route('/logout', methods=['POST'])
 @jwt_required()
+@limiter.limit('5 per hour')
 def logout():
     """
     MECHANICAL WORKFLOW: SESSION TERMINATION (LOGOUT)
@@ -250,6 +258,7 @@ def logout():
 
 @auth_bp.route('/profile', methods=['GET'])
 @jwt_required()
+@limiter.limit('5 per hour')
 def profile():
     """
     MECHANICAL WORKFLOW: PROTECTED RESOURCE RETRIEVAL (PROFILE)
@@ -290,6 +299,7 @@ def profile():
 
 @auth_bp.route('/refresh', methods=['POST'])
 @jwt_required(refresh=True)
+@limiter.limit('5 per hour')
 def refresh_token():
     """
     MECHANICAL WORKFLOW: SILENT SESSION RENEWAL (REFRESH)

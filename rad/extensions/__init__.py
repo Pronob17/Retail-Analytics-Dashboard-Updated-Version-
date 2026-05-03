@@ -1,4 +1,4 @@
-from .extensions import jwt, db, migrate, cors
+from .extensions import jwt, db, migrate, cors, limiter
 from .logging import setup_logging
 from .models import User, Post, Calculation
 from .validators import AuthPydantic, KPIPydantic, MLPydantic
@@ -17,5 +17,6 @@ __all__ = [
     'KPIPydantic',
     'MLPydantic',
     'setup_logging',
-    'register_error_handlers'
+    'register_error_handlers',
+    'limiter'
 ]
