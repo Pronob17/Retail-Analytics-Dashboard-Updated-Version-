@@ -1,5 +1,6 @@
 from flask import jsonify
 import traceback
+from flask_limiter.errors import RateLimitExceeded
 
 
 def register_error_handlers(app):
@@ -15,8 +16,23 @@ def register_error_handlers(app):
 
     @app.errorhandler(404)
     def not_found(e):
-        app.logger.info(f"404 Not Found: {e.description}")
+        app.logger.warning(f"404 Not Found: {e.description}")
         return jsonify(error="Not Found", message="The requested resource does not exist"), 404
+
+    @app.errorhandler(RateLimitExceeded)
+    def ratelimit_handler(e):
+        """Handles Valkey/Redis rate limit triggers"""
+        app.logger.warning(f"Rate limit exceeded: {e.description}")
+
+        # We return 429 (Too Many Requests)
+        return jsonify(
+            error="Rate Limit Exceeded",
+            message="Too many attempts. Please slow down.",
+            # e.description usually contains the "5 per hour" string
+            limit=str(e.description),
+            # This is key for the frontend countdown
+            retry_after=getattr(e, 'retry_after', None)
+        ), 429
 
     @app.errorhandler(Exception)
     def handle_exception(e):
