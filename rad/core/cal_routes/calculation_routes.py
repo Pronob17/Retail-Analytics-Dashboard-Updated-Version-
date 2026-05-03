@@ -53,13 +53,13 @@ def ml():
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
     ml_sales_forecast = ml_calculations.ml_sales_forecasting_func(cleaned_df)
-    #ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(cleaned_df)
-    #ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(cleaned_df)
+    ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(cleaned_df)
+    ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(cleaned_df)
 
     ml_result = {
         "Sales Forecast": ml_sales_forecast,
-        #"Customer Segmentation": ml_customer_segmentation,
-        #"Customer Lifetime Value": ml_customer_lifetime_value
+        "Customer Segmentation": ml_customer_segmentation,
+        "Customer Lifetime Value": ml_customer_lifetime_value
     }
 
     logger.info('ML route exited.')
