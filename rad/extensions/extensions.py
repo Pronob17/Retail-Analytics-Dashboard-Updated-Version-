@@ -24,6 +24,7 @@ limiter = Limiter(
     key_func=get_remote_address,
     default_limits=['200 per day', '50 per hour'],
     storage_uri="redis://localhost:6379",
-    strategy="fixed-window",         # Recommended for high-performance backends
-    headers_enabled=True            # This forces the inclusion of Retry-After headers
+    strategy="moving-window",
+    headers_enabled=True,            # This forces the inclusion of Retry-After headers
+    swallow_errors=False
 )
