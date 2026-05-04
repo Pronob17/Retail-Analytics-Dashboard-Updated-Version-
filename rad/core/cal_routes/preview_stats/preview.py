@@ -21,9 +21,8 @@ class PreviewStats:
         result_df = self.loaded_df.describe(include='all')
         print(result_df)
 
-        summary_statistics = {
-            "Result": result_df.to_dict(orient='records')
-        }
+        #summary_statistics =  result_df.to_dict(orient='records')
+        summary_statistics = result_df.reset_index().rename(columns={'index': 'statistics'}).to_dict(orient='records')
 
         duration = time.time() - start_time
         logger.info(f"Summary statistics generated in {duration:.4f} seconds.")
