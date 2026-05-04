@@ -5,10 +5,34 @@ logger = logging.getLogger(__name__)
 
 from .utils import data_service_orchestrator
 from .basic_cal import BasicCalculations
+from .preview_stats import PreviewStats
 from .ml_cal import MachineLearningCalculations
 from ...extensions import limiter
 
 calc_bp = Blueprint('calculations', __name__, url_prefix='/calculations')
+
+
+@calc_bp.route('/preview', methods=['POST'])
+@jwt_required()
+@limiter.limit('20 per hour')
+def preview():
+    """
+    Show the overall statistics of the dataset given, like the missing values etc.
+    :return: dictionary of the dataframe.
+    """
+    logger.info('preview route entered...')
+    # 1. Receive data from the frontend tunnel.
+    data = request.get_json()
+
+    # 2. Calling the  loader_cleaner_helper_func function for loading and converting it to dataframe.
+    loaded_df = data_service_orchestrator.loader_cleaner_helper_func(data, 'preview')
+
+    # 3. Passing the loaded_df to PreviewStats class for Summary Statistics
+    preview_data = PreviewStats(loaded_df)
+    summary_statistics = preview_data.summary_statistics_func()
+
+    return jsonify(summary_statistics)
+
 
 
 @calc_bp.route('/kpi', methods=['POST'])

@@ -51,3 +51,11 @@ class MLPydantic(BaseModel):
     startDate: str
     endDate: str
     transactions: list[TransactionItem]
+
+
+class PreviewPydantic(BaseModel):
+    """
+    DATA VALIDATOR: DATA PREVIEW REQUEST
+    The schema designed to see the details on the dataset.
+    """
+    transactions: list[TransactionItem]

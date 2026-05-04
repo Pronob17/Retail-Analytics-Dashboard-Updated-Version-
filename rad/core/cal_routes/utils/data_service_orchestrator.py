@@ -7,7 +7,8 @@ from ....extensions import (
     db,
     Calculation,
     KPIPydantic,
-    MLPydantic
+    MLPydantic,
+    PreviewPydantic
 )
 from ..utils import Loader, Cleaner
 
@@ -41,22 +42,41 @@ def loader_cleaner_helper_func(data, route_selection):
             logger.warning(f'Validation failed: {e.errors()}')
             return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
+    elif route_selection == 'preview':
+        try:
+            pydantic_verified_data = PreviewPydantic(**data)
+        except ValidationError as e:
+            logger.warning(f'Validation failed: {e.errors()}')
+            return jsonify({"error": "Validation Failed", "details": e.errors()})
+
     # 2. Only if validation succeeds, we reach these lines
-    start_date = pydantic_verified_data.startDate
-    end_date = pydantic_verified_data.endDate
-    transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
+    if route_selection in ['KPI', 'ML']:
+        start_date = pydantic_verified_data.startDate
+        end_date = pydantic_verified_data.endDate
+        transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
 
-    # converting the data to proper dataframe by passing the dataset
-    loader = Loader()
-    # the loader functions converted the list-of-dictionaries datasets to dataframe
-    loaded_df = loader.json_to_df_func(
-        transactions_dict_list
-    )
+        # converting the data to proper dataframe by passing the dataset
+        loader = Loader()
+        # the loader functions converted the list-of-dictionaries datasets to dataframe
+        loaded_df = loader.json_to_df_func(
+            transactions_dict_list
+        )
 
-    # cleaning the dataframe
-    cleaner = Cleaner()
-    # performing the basic cleaning by passing the dataframe df
-    cleaned_df = cleaner.basic_cleaner_func(loaded_df)
+        # cleaning the dataframe
+        cleaner = Cleaner()
+        # performing the basic cleaning by passing the dataframe df
+        cleaned_df = cleaner.basic_cleaner_func(loaded_df)
 
-    logger.info('Loader & Cleaner Helper function ends.')
-    return cleaned_df, start_date, end_date
+        return cleaned_df, start_date, end_date
+
+    elif route_selection == 'preview':
+        transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
+
+        # converting the data to proper dataframe by passing the dataset
+        loader = Loader()
+        # the loader functions converted the list-of-dictionaries datasets to dataframe
+        loaded_df = loader.json_to_df_func(
+            transactions_dict_list
+        )
+
+        return loaded_df
