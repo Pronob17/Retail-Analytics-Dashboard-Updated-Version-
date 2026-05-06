@@ -1,19 +1,21 @@
 import pandas as pd
+import time
+
 import logging
 logger = logging.getLogger(__name__)
-import time
 
 
 class BasicCalculations:
     def __init__(self):
         self.start_date = None
         self.end_date = None
-        self.total_sales = "n/a"
-        self.gross_profit_margin = "n/a"
-        self.total_customers = "n/a"
-        self.customer_frequency = "n/a"
-        self.average_order_value = "n/a"
-        self.average_days_between_purchases = "n/a"
+        self.total_sales = None
+        self.gross_profit_margin = None
+        self.total_customers = None
+        self.customer_frequency = None
+        self.average_order_value = None
+        self.average_days_between_purchases = None
+        self.net_sales = None
 
     def kpi_calculation_func(self, main_df, start_date, end_date):
         """
@@ -37,78 +39,70 @@ class BasicCalculations:
         # create the filtered dataframe and take the copy to not edit the original df
         filtered_df = main_df[mask].copy()
 
-        # Calculating total sales
+        # 2. SALES CALCULATION (Gross vs Net)
+        # Why: In industry, we trust 'FinalAmount' as the cash-in-hand (Net).
         try:
-            if 'FinalAmount' in filtered_df.columns:
+            has_final = 'FinalAmount' in filtered_df.columns
+            has_details = all(col in filtered_df.columns for col in ['SellingPrice', 'Quantity'])
 
-                self.total_sales = filtered_df['FinalAmount'].sum()
-                logger.info('Final Amount calculated successfully.')
-            else:
-                if all(col in filtered_df.columns for col in ['SellingPrice', 'Quantity', 'DiscountPercent']):
-                    line_total = (
-                            filtered_df['SellingPrice']
-                            * filtered_df['Quantity']
-                            * (1 - filtered_df['DiscountPercent'].fillna(0) / 100)
-                    )
-                    self.total_sales = line_total.sum()
-                    logger.info('Final Amount calculated successfully.')
+            if has_final:
+                self.net_sales = filtered_df['FinalAmount'].sum()
+                # Total Sales (Gross) is the sticker price before any deductions.
+                self.total_sales = (filtered_df['SellingPrice'] * filtered_df[
+                    'Quantity']).sum() if has_details else self.net_sales
+            elif has_details:
+                gross_series = filtered_df['SellingPrice'] * filtered_df['Quantity']
+                self.total_sales = gross_series.sum()
+                # If no FinalAmount, we manually derive Net using DiscountPercent.
+                if 'DiscountPercent' in filtered_df.columns:
+                    self.net_sales = (gross_series * (1 - filtered_df['DiscountPercent'].fillna(0) / 100)).sum()
+                else:
+                    self.net_sales = self.total_sales
+            logger.info("Sales metrics calculated.")
         except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
+            logger.error(f"Error calculating Sales: {e}")
 
-        # Calculating gross profit margin
+        # 3. CUSTOMER & ORDER VOLUME METRICS
+        # Why: .nunique() is used because one transaction or customer can span multiple rows/items.
         try:
-            if 'FinalAmount' in filtered_df.columns and 'CostPrice' in filtered_df.columns:
-                revenue = filtered_df['FinalAmount'].sum()
+            unique_orders = filtered_df['TransactionID'].nunique()
+            unique_customers = filtered_df['CustomerID'].nunique()
+
+            self.total_customers = unique_customers
+            self.customer_frequency = (unique_orders / unique_customers) if unique_customers > 0 else 0
+
+            # AOV: Industry standard uses Net Sales (realized revenue) per transaction.
+            if unique_orders > 0 and isinstance(self.net_sales, (int, float)):
+                self.average_order_value = self.net_sales / unique_orders
+        except Exception as e:
+            logger.error(f"Error calculating Customer metrics: {e}")
+
+        # 4. PROFITABILITY (GROSS PROFIT MARGIN)
+        # Why: Margin is calculated using Net Sales as the denominator (standard accounting).
+        try:
+            if 'CostPrice' in filtered_df.columns and isinstance(self.net_sales, (int, float)):
                 cogs = (filtered_df['Quantity'] * filtered_df['CostPrice']).sum()
-                self.gross_profit_margin = (revenue - cogs) / revenue * 100 if revenue > 0 else 0
-                logger.info('Gross profit margin calculated successfully.')
+                self.gross_profit_margin = ((self.net_sales - cogs) / self.net_sales * 100) if self.net_sales > 0 else 0
         except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
+            logger.error(f"Error calculating Margin: {e}")
 
-        # Calculating total customers
+        # 5. RETENTION (DAYS BETWEEN PURCHASES)
+        # Why: Measures the velocity of repeat business per customer.
         try:
-            self.total_customers = filtered_df['CustomerID'].nunique()
-            logger.info('Total customers calculated successfully.')
-        except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
-
-        # Calculating customer frequency
-        try:
-            self.customer_frequency = filtered_df['TransactionID'].nunique() / filtered_df['CustomerID'].nunique()
-            logger.info('Customer frequency calculated successfully.')
-        except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
-
-        # Calculating average order value
-        try:
-            self.average_order_value = filtered_df['FinalAmount'].sum() / filtered_df['TransactionID'].nunique()
-            logger.info('Average order value calculated successfully.')
-        except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
-            self.average_order_value = 0
-
-        # Calculating average days between purchases
-        try:
+            # Sort by customer and time to find chronological sequences.
             df_sorted = filtered_df.sort_values(['CustomerID', 'Date'])
-            prev_date_index = df_sorted.groupby('CustomerID')['Date'].shift(1)
-            df_sorted['PrevDate'] = prev_date_index[~prev_date_index.isnull()]
+            # Shift moves the previous purchase date to the current row for a delta calculation.
+            df_sorted['PrevDate'] = df_sorted.groupby('CustomerID')['Date'].shift(1)
+            days_diff = (df_sorted['Date'] - df_sorted['PrevDate']).dt.days
 
-            df_sorted['DaysBetween'] = (df_sorted['Date'] - df_sorted['PrevDate']).dt.days
-
-            self.average_days_between_purchases = df_sorted['DaysBetween'].dropna().mean()
-            logger.info('Average days between purchases calculated successfully.')
+            self.average_days_between_purchases = days_diff.dropna().mean() if not days_diff.dropna().empty else 0
         except Exception as e:
-            logger.warning(f'Received exception in KPI: {e}')
-            print(e)
+            logger.error(f"Error calculating Retention: {e}")
 
         # creating the dictionary payload
         result = {
             "totalSales": self.total_sales,
+            "netSales": self.net_sales,
             "grossProfitMargin": self.gross_profit_margin,
             "totalCustomers": self.total_customers,
             "customerFrequency": self.customer_frequency,
@@ -118,7 +112,11 @@ class BasicCalculations:
 
         # rounding off the values to 2 decimal places
         for key, values in result.items():
-            result[key] = round(values, 2)
+            try:
+                result[key] = round(values, 2)
+            except Exception as e:
+                logger.warning(f'Exception in Rounding off {key}: {e}')
+                result[key] = values
 
         duration = time.time() - start_time
         logger.info(f"KPI Payload generated in {duration:.4f} seconds for {len(filtered_df)} rows.")

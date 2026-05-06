@@ -64,7 +64,7 @@ class MachineLearningCalculations:
             'Test R2 Score': round(test_score, 4),
             'Reliability Percentage': f"{round(max(0, test_score) * 100, 2)}%",
             'Next Day': next_day,
-            'Next Day Predictions': next_day_prediction,
+            'Next Day Predictions': round(next_day_prediction, 2),
         }
 
         logger.info(f"Time taken in sales forcasting: {(time.time() - start_time):.4f}")

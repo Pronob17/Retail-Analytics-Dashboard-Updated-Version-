@@ -69,7 +69,7 @@ ph = PasswordHasher(
 
 
 @auth_bp.route('/register', methods=['POST'])
-@limiter.limit('5 per hour')
+@limiter.limit('30 per minute')         # 5 per hour (change to this later)
 def register():
     """
     MECHANICAL WORKFLOW: USER REGISTRATION
@@ -138,7 +138,7 @@ def register():
 
 
 @auth_bp.route('/login', methods=['POST'])
-@limiter.limit('5 per hour')
+@limiter.limit('30 per minute')
 def login():
     """
     MECHANICAL WORKFLOW: USER AUTHENTICATION & SESSION ISSUANCE
@@ -224,7 +224,7 @@ def login():
 
 @auth_bp.route('/logout', methods=['POST'])
 @jwt_required()
-@limiter.limit('5 per hour')
+@limiter.limit('30 per minute')
 def logout():
     """
     MECHANICAL WORKFLOW: SESSION TERMINATION (LOGOUT)
@@ -258,7 +258,7 @@ def logout():
 
 @auth_bp.route('/profile', methods=['GET'])
 @jwt_required()
-@limiter.limit('5 per hour')
+@limiter.limit('30 per minute')
 def profile():
     """
     MECHANICAL WORKFLOW: PROTECTED RESOURCE RETRIEVAL (PROFILE)
@@ -299,7 +299,7 @@ def profile():
 
 @auth_bp.route('/refresh', methods=['POST'])
 @jwt_required(refresh=True)
-@limiter.limit('5 per hour')
+@limiter.limit('30 per minute')
 def refresh_token():
     """
     MECHANICAL WORKFLOW: SILENT SESSION RENEWAL (REFRESH)

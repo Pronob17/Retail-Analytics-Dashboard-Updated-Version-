@@ -37,7 +37,7 @@ def preview():
 
 @calc_bp.route('/kpi', methods=['POST'])
 @jwt_required()
-@limiter.limit('20 per hour')
+@limiter.limit('30 per minute')     # 20 per hour (do this later)
 def kpi():
     """
     Calculate retail KPIs from transaction data in given date range.
@@ -61,7 +61,7 @@ def kpi():
 
 @calc_bp.route('/ml', methods=['POST'])
 @jwt_required()
-@limiter.limit('20 per hour')
+@limiter.limit('30 per minute')
 def ml():
     """
     Calculate machine learning operations from transaction data.

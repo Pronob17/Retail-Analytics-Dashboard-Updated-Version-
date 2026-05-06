@@ -142,7 +142,9 @@ def create_app(test_config=None):
                         "my_posts": "GET /posts/my (protected)",
                     },
                     "calculations": {
-                        "kpi": "POST /kpi (protected)"
+                        "kpi": "POST /kpi (protected)",
+                        "ml": "POST /ml (protected)",
+                        "preview": "GET /preview (protected)",
                     }
                 },
                 "docs": "Coming soon here too."
