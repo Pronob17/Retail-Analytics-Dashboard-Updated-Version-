@@ -39,7 +39,7 @@ class BasicCalculations:
         # create the filtered dataframe and take the copy to not edit the original df
         filtered_df = main_df[mask].copy()
 
-        # 2. SALES CALCULATION (Gross vs Net)
+        # 1. SALES CALCULATION (Gross vs Net)
         # Why: In industry, we trust 'FinalAmount' as the cash-in-hand (Net).
         try:
             has_final = 'FinalAmount' in filtered_df.columns
@@ -58,22 +58,26 @@ class BasicCalculations:
                     self.net_sales = (gross_series * (1 - filtered_df['DiscountPercent'].fillna(0) / 100)).sum()
                 else:
                     self.net_sales = self.total_sales
-            logger.info("Sales metrics calculated.")
+            logger.info("Sales metrics calculated successfully.")
         except Exception as e:
             logger.error(f"Error calculating Sales: {e}")
 
-        # 3. CUSTOMER & ORDER VOLUME METRICS
+        # 2. CUSTOMER & ORDER VOLUME METRICS
         # Why: .nunique() is used because one transaction or customer can span multiple rows/items.
         try:
             unique_orders = filtered_df['TransactionID'].nunique()
             unique_customers = filtered_df['CustomerID'].nunique()
 
             self.total_customers = unique_customers
+            logger.info("Total customer's count calculated successfully.")
             self.customer_frequency = (unique_orders / unique_customers) if unique_customers > 0 else 0
+            logger.info("Customer frequency value calculated successfully.")
 
             # AOV: Industry standard uses Net Sales (realized revenue) per transaction.
             if unique_orders > 0 and isinstance(self.net_sales, (int, float)):
                 self.average_order_value = self.net_sales / unique_orders
+
+            logger.info("Average order value calculated successfully.")
         except Exception as e:
             logger.error(f"Error calculating Customer metrics: {e}")
 
@@ -83,6 +87,7 @@ class BasicCalculations:
             if 'CostPrice' in filtered_df.columns and isinstance(self.net_sales, (int, float)):
                 cogs = (filtered_df['Quantity'] * filtered_df['CostPrice']).sum()
                 self.gross_profit_margin = ((self.net_sales - cogs) / self.net_sales * 100) if self.net_sales > 0 else 0
+                logger.info("Gross profit margin calculated successfully.")
         except Exception as e:
             logger.error(f"Error calculating Margin: {e}")
 
@@ -96,6 +101,7 @@ class BasicCalculations:
             days_diff = (df_sorted['Date'] - df_sorted['PrevDate']).dt.days
 
             self.average_days_between_purchases = days_diff.dropna().mean() if not days_diff.dropna().empty else 0
+            logger.info("Average days between purchases calculated successfully.")
         except Exception as e:
             logger.error(f"Error calculating Retention: {e}")
 

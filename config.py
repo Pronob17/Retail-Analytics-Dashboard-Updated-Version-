@@ -14,12 +14,12 @@ load_dotenv()
 # This is the Config class that is imported to the main file and the mapped key-values are used to configure the flask
 # application object
 class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-insecure-change-me'
+    SECRET_KEY = os.environ.get('SECRET_KEY')
     if not SECRET_KEY:
         raise ValueError('No SECRET_KEY set in .env file!')
 
     # ── JWT configuration with short access + long refresh ──
-    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'jwt-dev-insecure-change-me')
+    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY')
     if not JWT_SECRET_KEY:
         raise ValueError('No JWT_SECRET_KEY set in .env file!')
 
