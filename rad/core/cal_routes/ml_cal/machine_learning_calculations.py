@@ -4,11 +4,9 @@ from sklearn.linear_model import LinearRegression
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
-from sklearn.decomposition import PCA
 from kneed import KneeLocator
 from sklearn.metrics import davies_bouldin_score
-from sklearn.linear_model import Ridge
-from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+from sklearn.metrics import r2_score, mean_absolute_error
 import pandas as pd
 import time
 
@@ -57,7 +55,7 @@ class MachineLearningCalculations:
         except Exception as e:
             logger.warning(f'Exception happened in Forecasting: {e}')
             train_score, test_score, next_day_prediction = 0, 0, 0
-            next_day = 'N/A'
+            next_day = None
 
         sales_forecast_dict = {
             'Train R2 Score': round(train_score, 4),
