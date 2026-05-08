@@ -47,4 +47,3 @@ CREATE USER pronob WITH PASSWORD 'my_password' SUPERUSER;
 CREATE DATABASE pronob OWNER pronob;
 # to quit ...
 \q
-'''
