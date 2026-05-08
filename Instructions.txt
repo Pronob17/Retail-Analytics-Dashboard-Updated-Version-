@@ -1,4 +1,10 @@
 ---------------------------------------------------
+# to autostart the database services and limiter services at the beginning do this:
+sudo systemctl start postgresql valkey
+
+# to close the autostart database services and limiter services do this:
+sudo systemctl disable postgresql valkey
+---------------------------------------------------
 # FLASK MIGRATE INITIALIZATION
 1. flask --app rad db init
 2. flask --app rad db migrate -m "Say users table"
