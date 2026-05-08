@@ -1,6 +1,8 @@
 ---------------------------------------------------
-# to autostart the database services and limiter services at the beginning do this:
+# to start the database services and limiter services at the beginning do this:
 sudo systemctl start postgresql valkey
+# to autostart the database services and limiter services at the beginning do this:
+sudo systemctl enable --now postgresql valkey
 
 # to close the autostart database services and limiter services do this:
 sudo systemctl disable postgresql valkey
