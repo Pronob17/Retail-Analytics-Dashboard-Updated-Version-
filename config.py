@@ -3,6 +3,8 @@ from datetime import timedelta
 # this function from the library is used to parse/convert the .env file specs to the required configurations as defined
 # there
 from dotenv import load_dotenv
+import logging
+logger = logging.getLogger(__name__)
 
 # Get the directory of this config.py file (the root)
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -42,4 +44,12 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///' + os.path.join(
         BASE_DIR, 'instance', 'rad.sqlite'
     )
+    # to check which database this connected to...
+    if SQLALCHEMY_DATABASE_URI == os.environ.get('DATABASE_URL'):
+        print("POSTGRESQL database connected successfully")
+    elif SQLALCHEMY_DATABASE_URI.startswith('sqlite:///'):
+        print("SQLite database connected successfully")
+    elif SQLALCHEMY_DATABASE_URI is None:
+        raise ValueError("No database connection string provided")
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
