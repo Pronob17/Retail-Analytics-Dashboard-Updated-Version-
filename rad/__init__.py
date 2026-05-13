@@ -184,6 +184,11 @@ def create_app(test_config=None):
     setup_logging(app)
     # Setting up the error handling
     register_error_handlers(app)
+
+    # FIX: Explicitly tell the limiter to use the URI from the app config
+    # This prevents it from falling back to the 'localhost' default
+    if app.config.get("RATELIMIT_STORAGE_URI"):
+        limiter.storage_uri = app.config.get("RATELIMIT_STORAGE_URI")
     # Initializing the limiter instance and connecting the limiter object to 'app' object atlast.
     limiter.init_app(app)
 

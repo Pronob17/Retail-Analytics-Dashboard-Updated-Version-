@@ -53,3 +53,5 @@ class Config:
         raise ValueError("No database connection string provided")
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    RATELIMIT_STORAGE_URI = os.environ.get('RATELIMIT_STORAGE_URI', 'redis://redis:6379/0')

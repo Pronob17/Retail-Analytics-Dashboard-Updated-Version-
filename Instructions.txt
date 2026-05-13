@@ -58,6 +58,9 @@ CREATE DATABASE pronob OWNER pronob;
 # ===============================================
 # Docker Commands for RAD App
 # ===============================================
+# Uses the docker-compose.yml file to create all services defined in the file and forces docker to build the image
+# before starting (important when changing code)
+docker-compose up --build
 
 # 1. Build the Docker Image
 # ------------------------------------------------
@@ -80,5 +83,6 @@ docker run -d \
   --memory="1g" \                      # Limit memory usage (optional but good)
   --cpus="1.0" \                        # Limit CPU (optional)
   rad-app
+---------------------------------------------------
 
 

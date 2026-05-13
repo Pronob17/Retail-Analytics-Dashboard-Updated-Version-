@@ -1,5 +1,26 @@
+# .gitignore
+
+# Environment Variables (CRITICAL: Never commit these)
 .env
-*.pyc
+.env.prod
+
+# Python artifacts
 __pycache__/
+*.py[cod]
+.venv/
+
+# Local Database & Instance files
 instance/
-.idea
+rad.sqlite
+*.log
+
+# Large Datasets
+retail_transactions_2024.json
+
+# Coverage reports
+htmlcov/
+.coverage
+
+# IDE specific
+.idea/
+.vscode/
