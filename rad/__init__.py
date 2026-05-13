@@ -151,33 +151,6 @@ def create_app(test_config=None):
             }
         ), 200
 
-    # To check for the debug configuration testing,
-    # ── SYSTEM DIAGNOSTICS & ENVIRONMENT VALIDATION ──
-    # This route acts as a 'Health Check' for the application's configuration state.
-    # It allows for real-time verification of critical environment variables without
-    # exposing the actual secret values, maintaining security during development.
-    @app.route('/debug-config')
-    def debug_config():
-        """
-        Diagnostic endpoint to verify that the Application Factory has correctly
-        loaded configuration from the root Config class, .env files, or instance/config.py.
-
-        Usage:
-        Hit this endpoint via browser or Insomnia/Postman to confirm that the
-        database URI is absolute and that security keys are initialized.
-        """
-        return jsonify({
-            # Check if security keys exist in memory without leaking the actual strings.
-            "SECRET_KEY_set": bool(app.config.get('SECRET_KEY')),
-            "JWT_SECRET_KEY_set": bool(app.config.get('JWT_SECRET_KEY')),
-
-            # Verify the security state of JWT cookies (Crucial for the React handshake).
-            "JWT_COOKIE_SECURE": app.config.get('JWT_COOKIE_SECURE'),
-
-            # Confirm the absolute path of the SQLite database to avoid 'Database not found' errors.
-            "SQLALCHEMY_DATABASE_URI": app.config.get('SQLALCHEMY_DATABASE_URI')
-        })
-
     # ====================== FINAL SETUP ======================
     # These must be called after blueprints are registered
     # Setting up the logging first
