@@ -54,4 +54,31 @@ sudo -u postgres psql
 CREATE USER pronob WITH PASSWORD 'my_password' SUPERUSER;
 CREATE DATABASE pronob OWNER pronob;
 # to quit ...
-\q
+---------------------------------------------------
+# ===============================================
+# Docker Commands for RAD App
+# ===============================================
+
+# 1. Build the Docker Image
+# ------------------------------------------------
+docker build -t rad-app .                    # Normal build
+# docker build --no-cache -t rad-app .       # Use this if you face caching issues
+
+
+# 2. Run Commands (Development vs Production)
+# ------------------------------------------------
+
+# Development / Testing (Simple)
+docker run -p 5000:5000 --env-file .env rad-app
+
+# Production Recommended (Detached + Named)
+docker run -d \
+  -p 5000:5000 \
+  --env-file .env \                     # Use a separate production env file
+  --name rad-container \
+  --restart unless-stopped \          # Auto restart if container crashes
+  --memory="1g" \                      # Limit memory usage (optional but good)
+  --cpus="1.0" \                        # Limit CPU (optional)
+  rad-app
+
+
