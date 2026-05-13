@@ -22,6 +22,8 @@ sudo systemctl stop postgresql redis
 ---
 
 # THE ALL-IN-ONE DEPLOY: 
+# Removes the build
+docker compose down
 # Rebuilds the code and starts Nginx, App, and Redis in background
 docker-compose up -d --build
 
