@@ -1,5 +1,6 @@
 import pandas as pd
 import time
+import numpy as np
 
 import logging
 logger = logging.getLogger(__name__)
@@ -22,7 +23,7 @@ class PreviewStats:
         print(result_df)
 
         #summary_statistics =  result_df.to_dict(orient='records')
-        summary_statistics = result_df.reset_index().rename(columns={'index': 'statistics'}).to_dict(orient='records')
+        summary_statistics = result_df.replace({np.nan: None}).to_dict(orient='index')
 
         duration = time.time() - start_time
         logger.info(f"Summary statistics generated in {duration:.4f} seconds.")

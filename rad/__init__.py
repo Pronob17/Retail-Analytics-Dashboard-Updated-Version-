@@ -6,7 +6,7 @@ import os
 from flask import Flask, jsonify
 
 # From the config.py file Config class is selected as it sets the configurations and gets the key-value pairs from the
-# .env file.
+# .env.dev file.
 from config import Config
 # All the extensions are stored in extensions package and are being imported here for lazy loading, luckily all the
 # extensions comes with init_app() function that is used to connect the extensions object to the application object.
@@ -175,7 +175,7 @@ def create_app(test_config=None):
     # =========================================================================
     # At this point, the 'app' object has undergone its full lifecycle:
     # 1. Initialization: The WSGI kernel was birthed via Flask(__name__).
-    # 2. Configuration: Environmental variables and .env secrets were injected.
+    # 2. Configuration: Environmental variables and .env.dev secrets were injected.
     # 3. Extension Attachment: DB, JWT, and CORS were 'lazy-loaded' onto the app.
     # 4. Routing: Blueprints (Auth, Posts, Calc) were registered to the URL map.
     #
