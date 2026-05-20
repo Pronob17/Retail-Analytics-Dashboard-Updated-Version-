@@ -72,7 +72,7 @@ def create_app(test_config=None):
              "http://localhost:3000",  # bro's local address
              "http://127.0.0.1:3000",
              "http://localhost:5173",
-             "https://your-frontend-domain.com",  # ← replace with real domain later
+             "https://your-frontend-domain.com",  # ← replace with real domain later  "https://purohitvision.com","https://www.purohitvision.com",
          ],
          allow_headers=["Content-Type", "X-CSRF-TOKEN"],
          expose_headers=["X-CSRF-TOKEN"],

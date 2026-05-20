@@ -2,7 +2,7 @@
 
 # Environment Variables (CRITICAL: Never commit these)
 .env.dev
-.env.prod
+.env
 
 # Python artifacts
 __pycache__/
