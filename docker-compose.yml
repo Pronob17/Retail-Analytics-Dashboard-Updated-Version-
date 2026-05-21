@@ -4,27 +4,23 @@ services:
     container_name: rad-nginx
     ports:
       - "80:80"
-      - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - rad-frontend
       - rad-app
     networks:
       - rad-network
     restart: unless-stopped
 
   # ==================== FRONTEND ====================
-  rad-frontend:
-    build:
-      context: ./frontend          # ← Change if your React folder is named differently
-      dockerfile: Dockerfile
-    container_name: rad-frontend
-    networks:
-      - rad-network
-    restart: unless-stopped
-    # No ports exposed (Nginx will proxy to it)
+  # rad-frontend:
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile
+  #   container_name: rad-frontend
+  #   networks:
+  #     - rad-network
+  #   restart: unless-stopped
 
   # ==================== BACKEND ====================
   rad-app:
@@ -39,7 +35,8 @@ services:
     depends_on:
       - valkey
       - db
-    command: gunicorn --bind 0.0.0.0:5000 --workers 4 --threads 2 "rad:create_app()"
+    # Update your rad-app service command:
+    command: gunicorn --bind 0.0.0.0:5000 --workers 4 --threads 2 --log-level debug "rad:create_app()"
 
   valkey:
     image: valkey/valkey:7-alpine
