@@ -1,0 +1,22 @@
+- name: Create app directory
+  file:
+    path: "{{ app_path }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+
+- name: Copy project files to server
+  synchronize:
+    src: "{{ playbook_dir }}/../../"
+    dest: "{{ app_path }}"
+    delete: yes
+    rsync_opts:
+      - "--exclude=.git"
+      - "--exclude=.venv"
+  become_user: "{{ app_user }}"
+
+- name: Start Docker Compose
+  docker_compose:
+    project_src: "{{ app_path }}"
+    state: present
+  become_user: "{{ app_user }}"

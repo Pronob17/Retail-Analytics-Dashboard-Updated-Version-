@@ -1,0 +1,14 @@
+- name: Update and upgrade system
+  apt:
+    update_cache: yes
+    upgrade: dist
+    autoremove: yes
+
+- name: Install essential packages
+  apt:
+    name:
+      - curl
+      - git
+      - ufw
+      - fail2ban
+    state: present

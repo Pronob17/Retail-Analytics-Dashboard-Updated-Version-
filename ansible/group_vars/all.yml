@@ -1,0 +1,9 @@
+app_name: rad
+app_path: "/opt/rad-mvp"
+domain_name: "yourdomain.com"          # Change this later
+
+app_user: "pronob"
+
+# Ports
+nginx_http_port: 80
+app_internal_port: 5000

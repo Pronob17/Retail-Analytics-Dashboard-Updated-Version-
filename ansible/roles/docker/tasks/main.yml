@@ -1,0 +1,15 @@
+- name: Install Docker
+  apt:
+    name: docker.io
+    state: present
+
+- name: Install docker-compose
+  apt:
+    name: docker-compose
+    state: present
+
+- name: Add user to docker group
+  user:
+    name: "{{ app_user }}"
+    groups: docker
+    append: yes
