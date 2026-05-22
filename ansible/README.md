@@ -1,83 +1,98 @@
-**Here's a clean, useful `README.md`** for your Ansible folder:
+**Here is the complete, noob-proof step-by-step guide** to deploy your RAD app using Ansible.
 
-### `ansible/README.md`
+### COMPLETE DEPLOYMENT GUIDE: RAD App using Ansible (2026)
 
-```markdown
-# Ansible Deployment for RAD App
+#### PHASE 0: Prerequisites (Do this first)
 
-This folder contains Ansible playbooks to deploy and manage the RAD (Retail Analytics Dashboard) application on a VPS.
+1. **Buy a VPS**  
+   Recommended: Hostinger VPS (2 vCPU + 4GB RAM) or DigitalOcean Droplet.
 
-## Project Structure
-
-```bash
-ansible/
-├── ansible.cfg                 # Ansible configuration
-├── inventory/
-│   └── hosts.ini               # Server inventory
-├── group_vars/
-│   └── all.yml                 # Common variables
-├── playbooks/
-│   └── deploy.yml              # Main deployment playbook
-├── roles/
-│   ├── common/                 # Basic server setup
-│   ├── docker/                 # Docker & Docker Compose
-│   ├── nginx/                  # Nginx reverse proxy
-│   └── app/                    # RAD application deployment
-├── templates/
-│   └── nginx.conf.j2           # Nginx configuration template
-└── README.md
-```
-
-## How to Use
-
-### 1. Setup Inventory
-
-Edit `inventory/hosts.ini` and add your VPS IP/domain:
-
-```ini
-[rad_servers]
-your-vps-ip-or-domain.com ansible_user=pronob
-```
-
-### 2. Configure Variables
-
-Update `group_vars/all.yml` with your settings (domain name, paths, etc.).
-
-### 3. Run Deployment
+2. **Create a non-root user** on VPS (important for security)
 
 ```bash
-# Run full deployment
-ansible-playbook playbooks/deploy.yml
-
-# Run with tags (example)
-ansible-playbook playbooks/deploy.yml --tags nginx
-ansible-playbook playbooks/deploy.yml --tags app
+# Login as root first
+sudo adduser pronob
+sudo usermod -aG sudo pronob
 ```
 
-### Available Tags
-
-- `common`   → System updates and base packages
-- `docker`   → Install Docker + Docker Compose
-- `nginx`    → Install and configure Nginx
-- `app`      → Deploy RAD application
-
-### Prerequisites
-
-- SSH access to the VPS with sudo rights
-- SSH key authentication (recommended)
-- Git installed on VPS (for pulling latest code)
-
-### Common Commands
+3. **Setup SSH Key Authentication** (from your local machine)
 
 ```bash
-# Full deployment
-ansible-playbook playbooks/deploy.yml
-
-# Only update application
-ansible-playbook playbooks/deploy.yml --tags app
-
-# Dry run (test without making changes)
-ansible-playbook playbooks/deploy.yml --check
+# On your CachyOS machine
+ssh-keygen -t ed25519 -C "rad-deploy"
+ssh-copy-id pronob@your-vps-ip
 ```
 
 ---
+
+#### PHASE 1: Prepare Ansible on Your Local Machine
+
+```bash
+# Install Ansible
+sudo pacman -S ansible
+
+# Test connection
+ansible all -m ping
+```
+
+---
+
+#### PHASE 2: Final Ansible Structure
+
+Make sure your `ansible/` folder looks like this (as we discussed earlier).
+
+---
+
+#### PHASE 3: Configure Files
+
+**1. `inventory/hosts.ini`**
+```ini
+[rad_servers]
+your-vps-ip ansible_user=pronob
+```
+
+**2. `group_vars/all.yml`**
+```yaml
+app_name: rad
+app_path: "/opt/rad-mvp"
+domain_name: "yourdomain.com"
+
+app_user: "pronob"
+
+nginx_http_port: 80
+app_internal_port: 5000
+```
+
+---
+
+#### PHASE 4: Run the Deployment
+
+```bash
+cd ansible
+
+# First full deployment
+ansible-playbook playbooks/deploy.yml
+```
+
+---
+
+#### PHASE 5: After Deployment Commands (on VPS)
+
+```bash
+# Check status
+docker ps
+
+# Check logs
+docker logs rad-container
+
+# Check Nginx
+sudo systemctl status nginx
+```
+
+Your app should now be accessible at `http://your-vps-ip`
+
+---
+
+**Would you like me to now provide the complete content for all the role files (`common`, `docker`, `nginx`, `app`) and the template?**
+
+This is the full workflow. Just say **"Give all role files"** and I will give you the complete set.
