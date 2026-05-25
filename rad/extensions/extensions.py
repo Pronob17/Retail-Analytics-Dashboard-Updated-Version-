@@ -6,6 +6,7 @@ from flask_migrate import Migrate
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_mail import Mail
 
 # This ensures it looks for the service name 'redis' defined in your YAML
 redis_host = os.getenv("RATELIMIT_STORAGE_URI", "redis://redis:6379/0")
@@ -33,3 +34,6 @@ limiter = Limiter(
     headers_enabled=True,
     swallow_errors=False
 )
+
+# Mail recovery service
+mail = Mail()

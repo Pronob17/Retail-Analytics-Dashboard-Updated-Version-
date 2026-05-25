@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 
 
 # Pydantic schema from Authentication.
@@ -59,3 +59,15 @@ class PreviewPydantic(BaseModel):
     The schema designed to see the details on the dataset.
     """
     transactions: list[TransactionItem]
+
+
+class ForgotPasswordSchema(BaseModel):
+    email: EmailStr
+
+class ResetPasswordSchema(BaseModel):
+    new_password: str = Field(..., min_length=8)
+    confirm_password: str = Field(...)
+
+    def validate_password_match(self):
+        if self.new_password != self.confirm_password:
+            raise ValueError("Passwords do not match")

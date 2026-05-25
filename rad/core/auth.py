@@ -7,8 +7,13 @@ from flask import (
     request,
     # The jsonify() function is a utility that converts Python dictionaries or lists into a JSON-formatted string
     # and wraps them in a Response object with the correct application/json header.
-    jsonify
+    jsonify,
+    # The url mapper.
+    url_for,
+    # current user app
+    current_app,
 )
+
 from flask_jwt_extended import (
     # Generates a short-lived "entry pass" (usually 15 mins) that identifies the user to the server.
     create_access_token,
@@ -47,8 +52,24 @@ from ..extensions import (
     db,
     User,
     AuthPydantic,
-    limiter
+    limiter,
+    mail,
+    ForgotPasswordSchema,
+    ResetPasswordSchema
 )
+# verifying the signatures
+from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
+# flask-mail message service
+from flask_mail import Message
+import os
+
+# Secure Token Serializer - Better to initialize with app context
+def get_password_serializer():
+    """Helper to get serializer using current app config"""
+    secret_key = current_app.config.get('SECRET_KEY') or os.getenv('SECRET_KEY')
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY not found in config or environment")
+    return URLSafeTimedSerializer(secret_key)
 
 # Setting up the logging in auth file
 import logging
@@ -338,3 +359,108 @@ def refresh_token():
     return resp, 200
 
 
+@auth_bp.route('/forgot-password', methods=['POST'])
+@limiter.limit('5 per hour')  # Strong rate limit
+def forgot_password():
+    """
+    MECHANICAL WORKFLOW: PASSWORD RESET REQUEST
+    -------------------------------------------
+    1. Accepts email and sends reset link if user exists.
+    2. Always returns generic success message (security).
+    """
+    logger.info("Password reset request received")
+
+    data = request.get_json() or {}
+    try:
+        validated = ForgotPasswordSchema(**data)
+    except Exception as e:
+        logger.warning("Forgot password validation failed: %s", str(e))
+        return jsonify({"error": "Invalid email format"}), 400
+
+    user = User.query.filter_by(email=validated.email).first()
+
+    if user:
+        try:
+            serializer = get_password_serializer()
+            token = serializer.dumps(user.email, salt='password-reset')
+            reset_url = url_for('auth.reset_password', token=token, _external=True)
+
+            msg = Message(
+                subject="Reset Your RAD Password",
+                recipients=[user.email],
+                body=f"""Hello,
+
+You requested to reset your password for PurohitVision RAD.
+
+Click the link below to set a new password:
+{reset_url}
+
+This link will expire in 1 hour.
+
+If you didn't make this request, please ignore this email."""
+            )
+            mail.send(msg)
+            logger.info("Password reset email sent to: %s", user.email)
+        except Exception as e:
+            logger.error("Failed to send password reset email", exc_info=True)
+
+    # Always same message for security
+    return jsonify({
+        "message": "If an account with that email exists, a password reset link has been sent."
+    }), 200
+
+
+@auth_bp.route('/reset-password/<token>', methods=['POST'])
+def reset_password(token):
+    """
+    MECHANICAL WORKFLOW: PASSWORD RESET EXECUTION
+    --------------------------------------------
+    1. Validates token
+    2. Updates password using Argon2
+    """
+    logger.info("Password reset attempt with token")
+
+    try:
+        serializer = get_password_serializer()
+        expiry = current_app.config.get('PASSWORD_RESET_TOKEN_EXPIRY', 3600)
+        email = serializer.loads(
+            token,
+            salt='password-reset',
+            max_age=expiry
+        )
+    except SignatureExpired:
+        logger.warning("Password reset token expired")
+        return jsonify({"error": "Reset link has expired. Please request a new one."}), 400
+    except BadSignature:
+        logger.warning("Invalid password reset token")
+        return jsonify({"error": "Invalid reset link"}), 400
+    except Exception as e:
+        logger.error("Token processing error", exc_info=True)
+        return jsonify({"error": "Invalid request"}), 400
+
+    data = request.get_json() or {}
+    try:
+        validated = ResetPasswordSchema(**data)
+        validated.validate_password_match()
+    except Exception as e:
+        logger.warning("Reset password validation failed: %s", str(e))
+        return jsonify({"error": str(e)}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        logger.warning("Password reset failed: user not found for email %s", email)
+        return jsonify({"error": "User not found"}), 404
+
+    try:
+        # Use consistent hashing method (match your register route)
+        user.password = ph.hash(validated.new_password)  # ← Changed to direct ph.hash()
+        db.session.commit()
+        logger.info("Password reset successful for user: %s", user.username)
+
+        return jsonify({
+            "message": "Password has been reset successfully. You can now login with your new password."
+        }), 200
+    except Exception as e:
+        db.session.rollback()
+        logger.error("Error updating password", exc_info=True)
+        return jsonify({"error": "Internal server error"}), 500

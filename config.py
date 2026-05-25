@@ -61,3 +61,14 @@ class Config:
         JWT_COOKIE_SECURE = True  # Enforces secure HTTPS-only cookies in production
         JWT_COOKIE_DOMAIN = f".{TARGET_DOMAIN}"  # Dynamically adds the leading dot (e.g., .purohitvision.com)
         JWT_COOKIE_SAMESITE = "Lax"
+
+    # ==================== EMAIL CONFIG ====================
+    MAIL_SERVER = 'smtp.gmail.com'  # Change if using other provider
+    MAIL_PORT = 587
+    MAIL_USE_TLS = True
+    MAIL_USERNAME = os.getenv('MAIL_USERNAME')
+    MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
+    MAIL_DEFAULT_SENDER = os.getenv('MAIL_DEFAULT_SENDER', MAIL_USERNAME)
+
+    # Password Reset Token Expiry (seconds)
+    PASSWORD_RESET_TOKEN_EXPIRY = 3600  # 1 hour
