@@ -1,28 +1,30 @@
 from flask import jsonify, request
 import traceback
 from flask_limiter.errors import RateLimitExceeded
+import logging
+logger = logging.getLogger(__name__)
 
 
 def register_error_handlers(app):
     @app.errorhandler(400)
     def bad_request(e):
-        app.logger.warning(f"Bad Request: {e.description}")
+        logger.warning(f"Bad Request: {e.description}")
         return jsonify(error="Bad Request", message=e.description), 400
 
     @app.errorhandler(401)
     def unauthorized(e):
-        app.logger.warning("Unauthorized access attempt")
+        logger.warning("Unauthorized access attempt")
         return jsonify(error="Unauthorized", message="Authentication required"), 401
 
     @app.errorhandler(404)
     def not_found(e):
-        app.logger.warning(f"404 Not Found: {e.description}")
+        logger.warning(f"404 Not Found: {e.description}")
         return jsonify(error="Not Found", message="The requested resource does not exist"), 404
 
     @app.errorhandler(RateLimitExceeded)
     def ratelimit_handler(e):
         """Simple and reliable rate limit handler"""
-        app.logger.warning(f"Rate limit exceeded for IP {request.remote_addr}: {e.description}")
+        logger.warning(f"Rate limit exceeded for IP {request.remote_addr}: {e.description}")
 
         # Use a safe default (60 seconds) since exact time is often not available
         retry_after = 60
@@ -44,7 +46,7 @@ def register_error_handlers(app):
     def handle_exception(e):
         """Catch-all for 500 Global Server Errors"""
         # This captures the full stack trace and writes it to your rad.log file
-        app.logger.error(f"Unhandled Exception: {str(e)}\n{traceback.format_exc()}")
+        logger.error(f"Unhandled Exception: {str(e)}\n{traceback.format_exc()}")
 
         # Return JSON instead of an ugly HTML traceback
         return jsonify(
