@@ -1,7 +1,7 @@
 ---
 - name: Deploy RAD Full Stack (Nginx + Docker Compose)
-  hosts: rad_servers
-  become: yes
+  hosts: webservers
+  become: true
   vars_files:
     - ../group_vars/all.yml
 

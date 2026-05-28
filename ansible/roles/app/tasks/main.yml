@@ -1,22 +1,82 @@
-- name: Create app directory
+---
+- name: Create deployment directories
   file:
-    path: "{{ app_path }}"
+    path: "{{ item }}"
     state: directory
-    owner: "{{ app_user }}"
-    group: "{{ app_user }}"
+    owner: pronob
+    group: pronob
+    mode: '0755'
+  loop:
+    - "{{ app_dir }}"
+    - "{{ app_dir }}/instance"
+    - "{{ app_dir }}/instance/logs"
 
-- name: Copy project files to server
+- name: Copy app files to production server
   synchronize:
-    src: "{{ playbook_dir }}/../../"
-    dest: "{{ app_path }}"
+    src: ../../../
+    dest: "{{ app_dir }}"
+    recursive: yes
     delete: yes
     rsync_opts:
+      - "--exclude=ansible"
       - "--exclude=.git"
-      - "--exclude=.venv"
-  become_user: "{{ app_user }}"
+      - "--exclude=instance/rad.sqlite"
+      - "--exclude=instance/logs/*"
+      - "--exclude=__pycache__"
 
-- name: Start Docker Compose
-  docker_compose:
-    project_src: "{{ app_path }}"
-    state: present
-  become_user: "{{ app_user }}"
+- name: Create docker-compose.yml configuration
+  copy:
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: pronob
+    group: pronob
+    mode: '0644'
+    content: |
+      version: '3.8'
+
+      services:
+        db:
+          image: postgres:16-alpine
+          container_name: rad_db
+          environment:
+            POSTGRES_USER: {{ db_user }}
+            POSTGRES_PASSWORD: {{ db_password }}
+            POSTGRES_DB: {{ db_name }}
+          volumes:
+            - pgdata:/var/lib/postgresql/data
+          # No public ports exposed! Only accessible internally on the network.
+          expose:
+            - "5432"
+          networks:
+            - rad_network
+          restart: always
+
+        web:
+          build: .
+          container_name: rad_web
+          environment:
+            FLASK_APP: rad:create_app
+            FLASK_ENV: production
+            SECRET_KEY: {{ flask_secret_key }}
+            DATABASE_URL: postgresql://{{ db_user }}:{{ db_password }}@db:5432/{{ db_name }}
+          volumes:
+            - ./instance:/app/instance
+          # Expose to 127.0.0.1:5000 only! UFW blocks external requests to 5000.
+          ports:
+            - "127.0.0.1:5000:5000"
+          depends_on:
+            - db
+          networks:
+            - rad_network
+          restart: always
+
+      networks:
+        rad_network:
+          driver: bridge
+
+      volumes:
+        pgdata:
+
+- name: Pull and launch containers using docker compose
+  command: docker compose up -d --build
+  args:
+    chdir: "{{ app_dir }}"

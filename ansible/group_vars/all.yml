@@ -1,9 +1,5 @@
-app_name: rad
-app_path: "/opt/rad-mvp"
-domain_name: "yourdomain.com"          # Change this later
-
-app_user: "pronob"
-
-# Ports
-nginx_http_port: 80
-app_internal_port: 5000
+app_dir: "/home/pronob/rad"
+db_user: "rad_user"
+db_password: "super_secure_db_password_here"
+db_name: "rad_prod"
+flask_secret_key: "change_this_to_a_long_random_string"

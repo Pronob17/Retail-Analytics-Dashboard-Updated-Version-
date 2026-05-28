@@ -1,14 +1,18 @@
-- name: Update and upgrade system
+---
+- name: Ensure system is fully updated
   apt:
     update_cache: yes
     upgrade: dist
-    autoremove: yes
+    cache_valid_time: 3600
 
-- name: Install essential packages
+- name: Set timezone to Asia/Kolkata
+  timezone:
+    name: Asia/Kolkata
+
+- name: Install basic required utilities
   apt:
     name:
       - curl
       - git
-      - ufw
-      - fail2ban
+      - python3-pip
     state: present
