@@ -1,30 +1,24 @@
 ---
-- name: Install dependencies for Docker
+- name: Install Docker dependencies
   apt:
     name:
       - ca-certificates
       - gnupg
     state: present
 
-- name: Create keyring directory
-  file:
-    path: /etc/apt/keyrings
-    state: directory
-    mode: '0755'
-
-- name: Add Docker's official GPG key
+- name: Add Docker GPG key
   get_url:
     url: https://download.docker.com/linux/ubuntu/gpg
     dest: /etc/apt/keyrings/docker.asc
     mode: '0644'
 
-- name: Set up Docker repository
+- name: Add Docker repository
   apt_repository:
     repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable"
     state: present
     filename: docker
 
-- name: Install Docker and Docker Compose plugin
+- name: Install Docker
   apt:
     name:
       - docker-ce
@@ -35,8 +29,8 @@
     state: present
     update_cache: yes
 
-- name: Ensure user pronob is in docker group
+- name: Add user to docker group
   user:
-    name: pronob
+    name: "{{ app_user }}"
     groups: docker
     append: yes

@@ -1,5 +1,14 @@
+---
 app_dir: "/home/pronob/rad"
+domain_name: "yourdomain.com"
+
+# Database
 db_user: "rad_user"
-db_password: "super_secure_db_password_here"
+db_password: "CHANGE_TO_VERY_STRONG_PASSWORD"
 db_name: "rad_prod"
-flask_secret_key: "change_this_to_a_long_random_string"
+
+# Flask
+flask_secret_key: "CHANGE_TO_A_LONG_RANDOM_STRING_64_PLUS_CHARS"
+
+# User for maintenance
+app_user: "pronob"

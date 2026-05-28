@@ -1,5 +1,5 @@
 ---
-- name: Ensure system is fully updated
+- name: Ensure system is updated
   apt:
     update_cache: yes
     upgrade: dist
@@ -9,10 +9,11 @@
   timezone:
     name: Asia/Kolkata
 
-- name: Install basic required utilities
+- name: Install basic utilities
   apt:
     name:
       - curl
       - git
       - python3-pip
+      - ufw
     state: present

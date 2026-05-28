@@ -1,10 +1,10 @@
 ---
-- name: Install Nginx package on host
+- name: Install Nginx
   apt:
     name: nginx
     state: present
 
-- name: Copy Nginx site configuration template
+- name: Copy Nginx config from template
   template:
     src: templates/nginx.conf.j2
     dest: /etc/nginx/sites-available/rad
@@ -12,27 +12,26 @@
     group: root
     mode: '0644'
 
-- name: Enable RAD site config in Nginx
+- name: Enable site
   file:
     src: /etc/nginx/sites-available/rad
     dest: /etc/nginx/sites-enabled/rad
     state: link
 
-- name: Remove default Nginx site configuration
+- name: Remove default site
   file:
     path: /etc/nginx/sites-enabled/default
     state: absent
 
-- name: Ensure ports 80 and 443 are allowed in UFW
+- name: Allow HTTP/HTTPS in firewall
   ufw:
     rule: allow
     port: "{{ item }}"
-    proto: tcp
   loop:
     - '80'
     - '443'
 
-- name: Reload Nginx service to apply changes
+- name: Restart Nginx
   systemd:
     name: nginx
     state: restarted
