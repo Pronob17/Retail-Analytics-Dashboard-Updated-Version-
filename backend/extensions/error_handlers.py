@@ -45,7 +45,7 @@ def register_error_handlers(app):
     @app.errorhandler(Exception)
     def handle_exception(e):
         """Catch-all for 500 Global Server Errors"""
-        # This captures the full stack trace and writes it to your rad.log file
+        # This captures the full stack trace and writes it to your backend.log file
         logger.error(f"Unhandled Exception: {str(e)}\n{traceback.format_exc()}")
 
         # Return JSON instead of an ugly HTML traceback

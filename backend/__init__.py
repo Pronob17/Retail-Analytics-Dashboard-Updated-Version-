@@ -7,7 +7,7 @@ from flask import Flask, jsonify
 
 # From the config.py file Config class is selected as it sets the configurations and gets the key-value pairs from the
 # .env.dev file.
-from config import Config
+from .config import Config
 # All the extensions are stored in extensions package and are being imported here for lazy loading, luckily all the
 # extensions comes with init_app() function that is used to connect the extensions object to the application object.
 from .extensions import (
@@ -40,7 +40,7 @@ def create_app(test_config=None):
 
         This pattern is chosen over a global 'app' object to ensure:
         1. Modular Testing: We can inject 'test_config' to run unit tests without
-           touching the actual 'rad.sqlite' database.
+           touching the actual 'backend.sqlite' database.
         2. Scalability: It prevents 'Circular Imports' by allowing extensions
            (like DB and JWT) to be defined in separate files and 'attached' later.
         3. Environment Isolation: It handles the transition between local development
@@ -67,17 +67,15 @@ def create_app(test_config=None):
     # ── CORS – allow frontend origins (update for production) ──
     # The flask extension for handling Cross Origin Resource Sharing (CORS) is initialized here by passing it
     # app object.
-    cors.init_app(app,
-         supports_credentials=True,
-         origins=[
-             "http://localhost:3000",  # bro's local address
-             "http://127.0.0.1:3000",
-             "http://localhost:5173",
-             "https://your-frontend-domain.com",  # ← replace with real domain later  "https://purohitvision.com","https://www.purohitvision.com",
-         ],
-         allow_headers=["Content-Type", "X-CSRF-TOKEN"],
-         expose_headers=["X-CSRF-TOKEN"],
-         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+    cors.init_app(
+        app=app,
+        resources={
+            r"/*": {
+                # This regex automatically matches localhost or your local 192.168.1.x subnet on ANY port
+                "origins": r"http://(localhost|192\.168\.1\.\d+)(:\d+)?"
+            }
+        }
+    )
 
     # ── JWTManager - Registers the jwt object to the app instance
     # This callback is the "Identity Bridge" between the stateless JWT and the stateful Database.

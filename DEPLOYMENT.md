@@ -14,7 +14,7 @@ deprecation_warnings = False
 ### 2. `group_vars/all.yml`
 ```yaml
 ---
-app_dir: "/home/pronob/rad"
+app_dir: "/home/pronob/backend"
 domain_name: "yourdomain.com"          # ← Change this
 
 # Database

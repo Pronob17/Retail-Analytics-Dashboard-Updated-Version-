@@ -1,6 +1,6 @@
 import pytest
-from rad import create_app
-from rad.extensions import db
+from backend import create_app
+from backend.extensions import db
 
 
 @pytest.fixture(scope="session")

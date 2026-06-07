@@ -1,4 +1,4 @@
-# rad/extensions/logging.py
+# backend/extensions/logging.py
 import logging
 import sys
 import os
@@ -9,12 +9,12 @@ from datetime import datetime
 def setup_logging(app):
     """
     Centralized logging setup.
-    Called from create_app() in rad/__init__.py
+    Called from create_app() in backend/__init__.py
     """
     # Ensure logs directory exists
     log_dir = os.path.join(app.instance_path, 'logs')
     os.makedirs(log_dir, exist_ok=True)
-    log_file = os.path.join(log_dir, 'rad.log')
+    log_file = os.path.join(log_dir, 'backend.log')
 
     # --- INSERT THE BREAK HERE ---
     now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')

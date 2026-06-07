@@ -33,7 +33,7 @@ class Loader:
             logger.error(f"Failed to load columns_dictionary_restricted.json: {e}")
             raise RuntimeError(
                 "Column mapping file 'columns_dictionary_restricted.json' not found. "
-                "Make sure it exists in rad/core/cal_routes/utils/"
+                "Make sure it exists in backend/core/cal_routes/utils/"
             ) from e
 
         # ─── Convert transactions to DataFrame ───────────────────────────────

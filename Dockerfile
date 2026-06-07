@@ -1,31 +1,27 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apk add --no-cache \
     gcc \
     g++ \
-    python3-dev \
-    libpq-dev \
-    libssl-dev \
+    musl-dev \
+    postgresql-dev \
     libffi-dev \
-    && rm -rf /var/lib/apt/lists/*
+    openssl-dev
 
-# Copy and install requirements
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir gunicorn
 
-# Copy project files
-COPY . .
+COPY backend/ ./backend/
 
-# Create directories
-RUN mkdir -p instance instance/logs
+RUN mkdir -p instance/logs
 
 EXPOSE 5000
 
-# Production command
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "--threads", "2", "rad:create_app()"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "--threads", "2", "backend:create_app()"]
