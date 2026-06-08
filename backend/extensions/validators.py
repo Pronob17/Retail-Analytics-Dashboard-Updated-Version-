@@ -30,34 +30,14 @@ class TransactionItem(BaseModel):
 
 
 # Pydantic schema for KPIs.
-class KPIPydantic(BaseModel):
+class DataPydantic(BaseModel):
     """
     DATA VALIDATOR: ANALYTICS REQUEST
-    The wrapper for bulk KPI processing.
+    The wrapper for bulk KPI or ML processing.
     Ensures the 'engine' receives a valid time range and a structured list of items.
     """
     startDate: str
     endDate: str
-    transactions: list[TransactionItem]
-
-
-# Pydantic schema for Machine Learning (incase another file upload required for analysis of machine learning).
-class MLPydantic(BaseModel):
-    """
-    DATA VALIDATOR: MACHINE LEARNING INPUT
-    The schema designed for high-dimensional data analysis.
-    Separated from KPI schema to allow for future ML-specific field additions (e.g. 'ClusterID').
-    """
-    startDate: str
-    endDate: str
-    transactions: list[TransactionItem]
-
-
-class PreviewPydantic(BaseModel):
-    """
-    DATA VALIDATOR: DATA PREVIEW REQUEST
-    The schema designed to see the details on the dataset.
-    """
     transactions: list[TransactionItem]
 
 

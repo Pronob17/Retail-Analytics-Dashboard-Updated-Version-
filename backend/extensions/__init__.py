@@ -1,7 +1,7 @@
 from .extensions import jwt, db, migrate, cors, limiter, mail
 from .logging import setup_logging
 from .models import User, Post, Calculation
-from .validators import AuthPydantic, KPIPydantic, MLPydantic, PreviewPydantic, ForgotPasswordSchema, ResetPasswordSchema
+from .validators import AuthPydantic, DataPydantic, ForgotPasswordSchema, ResetPasswordSchema
 from .error_handlers import register_error_handlers
 
 __all__ = [
@@ -13,9 +13,7 @@ __all__ = [
     'Post',
     'Calculation',
     'AuthPydantic',
-    'KPIPydantic',
-    'MLPydantic',
-    'PreviewPydantic',
+    'DataPydantic',
     'setup_logging',
     'register_error_handlers',
     'limiter',

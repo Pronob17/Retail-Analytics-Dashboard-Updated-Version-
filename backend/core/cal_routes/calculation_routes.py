@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, current_user
 import logging
 logger = logging.getLogger(__name__)
 
-from .utils import data_service_orchestrator
+from .utils import DataOrchestrator
 from .basic_cal import BasicCalculations
 from .preview_stats import PreviewStats
 from .ml_cal import MachineLearningCalculations
@@ -25,7 +25,7 @@ def preview():
     data = request.get_json()
 
     # 2. Calling the  loader_cleaner_helper_func function for loading and converting it to dataframe.
-    loaded_df = data_service_orchestrator.loader_cleaner_helper_func(data, 'preview')
+    loaded_df, start_date, end_date = DataOrchestrator.preview_func(data)
 
     # 3. Passing the loaded_df to PreviewStats class for Summary Statistics
     preview_data = PreviewStats(loaded_df)
@@ -48,7 +48,7 @@ def kpi():
     data = request.get_json()
 
     # Calling the  loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = data_service_orchestrator.loader_cleaner_helper_func(data, 'KPI')
+    cleaned_df, start_date, end_date = DataOrchestrator.key_performance_indicator_func(data)
 
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
@@ -72,7 +72,7 @@ def ml():
     data = request.get_json()
 
     # Calling the loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = data_service_orchestrator.loader_cleaner_helper_func(data, 'ML')
+    cleaned_df, start_date, end_date = DataOrchestrator.machine_learning_func(data)
 
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
