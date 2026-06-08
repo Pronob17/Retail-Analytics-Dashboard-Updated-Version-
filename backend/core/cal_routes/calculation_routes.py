@@ -25,7 +25,8 @@ def preview():
     data = request.get_json()
 
     # 2. Calling the  loader_cleaner_helper_func function for loading and converting it to dataframe.
-    loaded_df, start_date, end_date = DataOrchestrator.preview_func(data)
+    orchestrator = DataOrchestrator(data)
+    loaded_df, start_date, end_date = orchestrator.preview_func()
 
     # 3. Passing the loaded_df to PreviewStats class for Summary Statistics
     preview_data = PreviewStats(loaded_df)
@@ -48,7 +49,8 @@ def kpi():
     data = request.get_json()
 
     # Calling the  loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = DataOrchestrator.key_performance_indicator_func(data)
+    orchestrator = DataOrchestrator(data)
+    cleaned_df, start_date, end_date = orchestrator.key_performance_indicator_func()
 
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
@@ -72,7 +74,8 @@ def ml():
     data = request.get_json()
 
     # Calling the loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
-    cleaned_df, start_date, end_date = DataOrchestrator.machine_learning_func(data)
+    orchestrator = DataOrchestrator(data)
+    cleaned_df, start_date, end_date = orchestrator.machine_learning_func()
 
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
