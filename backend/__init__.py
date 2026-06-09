@@ -114,9 +114,9 @@ def create_app(test_config=None):
     mail.init_app(app)
 
     # Registering authorization, posts and calculation blueprint to 'app' instance object.
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(post_bp)
-    app.register_blueprint(calc_bp)
+    app.register_blueprint(auth_bp, url_prefix='/api/authentications')
+    app.register_blueprint(post_bp, url_prefix='/api/posts')
+    app.register_blueprint(calc_bp, url_prefix='/api/calculations')
 
     # Base route link broadcasting in the base page of server,
     # for personal use currently but later needs to be removed preferably, we will see.

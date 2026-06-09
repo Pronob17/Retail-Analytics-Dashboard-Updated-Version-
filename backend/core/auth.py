@@ -76,7 +76,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 # creating the auth_bp blueprint object
-auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+auth_bp = Blueprint('authentications', __name__)
 
 # Create Argon2 hasher once (recommended)
 ph = PasswordHasher(

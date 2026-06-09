@@ -12,7 +12,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Initializing the Blueprint with a URL prefix to keep the API structure modular.
-post_bp = Blueprint('posts', __name__, url_prefix='/posts')
+post_bp = Blueprint('posts', __name__)
 
 
 @post_bp.route('/', methods=['GET'])
