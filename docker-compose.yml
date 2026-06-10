@@ -38,6 +38,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
       RATELIMIT_STORAGE_URI: ${RATELIMIT_STORAGE_URI}
+      TZ: ${TZ}
     depends_on:
       valkey:
         condition: service_healthy

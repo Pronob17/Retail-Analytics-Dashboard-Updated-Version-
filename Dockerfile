@@ -5,6 +5,13 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
+# ========== ADD THESE 3 LINES FOR TIMEZONE ==========
+ENV TZ=Asia/Kolkata
+RUN apk add --no-cache tzdata \
+    && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
+    && echo $TZ > /etc/timezone
+# ====================================================
+
 RUN apk add --no-cache \
     gcc \
     g++ \
