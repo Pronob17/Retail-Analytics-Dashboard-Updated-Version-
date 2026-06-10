@@ -1,11 +1,17 @@
 from flask import jsonify, request
 import traceback
 from flask_limiter.errors import RateLimitExceeded
+from pydantic import ValidationError
 import logging
 logger = logging.getLogger(__name__)
 
 
 def register_error_handlers(app):
+    @app.errorhandler(ValidationError)
+    def handle_validation_error(e):
+        logger.warning(f"Validation error: {e.errors()}")
+        return jsonify(error="Validation Failed", details=e.errors()), 400
+
     @app.errorhandler(400)
     def bad_request(e):
         logger.warning(f"Bad Request: {e.description}")

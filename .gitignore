@@ -24,3 +24,7 @@ htmlcov/
 # IDE specific
 .idea/
 .vscode/
+
+# The file
+.tar
+.tar.gz

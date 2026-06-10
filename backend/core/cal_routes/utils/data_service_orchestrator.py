@@ -12,22 +12,18 @@ from ..utils import Loader, Cleaner
 
 
 def validator_func(data):
-    try:
-        pydantic_verified_data = DataPydantic(**data)
+    pydantic_verified_data = DataPydantic(**data)
 
-        start_date = pydantic_verified_data.startDate
-        end_date = pydantic_verified_data.endDate
-        transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
+    start_date = pydantic_verified_data.startDate
+    end_date = pydantic_verified_data.endDate
+    transactions_dict_list = pydantic_verified_data.model_dump()['transactions']
 
-        # converting the data to proper dataframe by passing the dataset
-        loader = Loader()
-        loaded_df = loader.json_to_df_func(transactions_dict_list)
+    # converting the data to proper dataframe by passing the dataset
+    loader = Loader()
+    loaded_df = loader.json_to_df_func(transactions_dict_list)
 
-        return loaded_df, start_date, end_date
+    return loaded_df, start_date, end_date
 
-    except ValidationError as e:
-        logger.warning(f'Validation failed: {e.errors()}')
-        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
 
 class DataOrchestrator:
