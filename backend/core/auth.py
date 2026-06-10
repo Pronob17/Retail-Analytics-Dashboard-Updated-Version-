@@ -88,6 +88,19 @@ ph = PasswordHasher(
 )
 
 
+# For unauthorized accessors:
+def get_client_ip():
+    """Get real client IP behind Nginx proxy"""
+    real_ip = request.headers.get('X-Real-IP')
+    if real_ip:
+        return real_ip
+
+    forwarded = request.headers.get('X-Forwarded-For')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+
+    return request.remote_addr
+
 
 @auth_bp.route('/register', methods=['POST'])
 @limiter.limit('30 per minute')         # 5 per hour (change to this later)
@@ -138,7 +151,7 @@ def register():
         return jsonify({"error": "Username and Password are required"}), 400
 
     if User.query.filter_by(username=username).first():
-        logger.warning("Registration failed: username '%s' already exists", username)
+        logger.warning("Registration failed: username already exists")
         return jsonify({"error": f"Username '{username}' already taken"}), 409
 
     try:
@@ -149,7 +162,7 @@ def register():
         db.session.add(new_user)
         db.session.commit()
 
-        logger.info("User registered successfully: %s (ID: %s)", username, new_user.id)
+        logger.info(f"User registered successfully (ID: {new_user.id})")
         return jsonify({"message": "User created", "username": username}), 201
 
     except Exception as e:
@@ -210,14 +223,17 @@ def login():
     user = User.query.filter_by(username=username).first()
 
     if not user:
-        logger.warning("Login failed: user '%s' not found", username)
+        # In your login function:
+        client_ip = get_client_ip()
+        logger.warning(f"Login failed: user not found from IP: {client_ip}")
         return jsonify({"error": "Invalid credentials"}), 401
 
     try:
         ph.verify(user.password, password)
-        logger.info("Password verification successful for user: %s", username)
+        logger.info("Password verification successful")
+        logger.info(f"User logged in successfully (ID: {user.id})")  # ID is fine (not personal)
     except exceptions.VerifyMismatchError:
-        logger.warning("Login failed: incorrect password for user '%s'", username)
+        logger.warning("Login failed: incorrect password")
         return jsonify({"error": "Invalid credentials"}), 401
     except Exception as e:
         logger.error("Argon2 verification error", exc_info=True)
@@ -239,7 +255,7 @@ def login():
     set_access_cookies(resp, access_token_created)
     set_refresh_cookies(resp, refresh_token_created)
 
-    logger.info("User logged in successfully: %s (ID: %s)", username, user.id)
+    logger.info(f"User logged in successfully (ID: {user.id})")
     return resp, 200
 
 
@@ -310,7 +326,7 @@ def profile():
         logger.warning("Profile access failed: current_user is None")
         return jsonify({"error": "User not found"}), 404
 
-    logger.info("Profile accessed by user: %s (ID: %s)", current_user.username, current_user.id)
+    logger.info(f"Profile accessed by user ID: {current_user.id}")
 
     return jsonify({
         "id": current_user.id,
@@ -448,14 +464,14 @@ def reset_password(token):
 
     user = User.query.filter_by(email=email).first()
     if not user:
-        logger.warning("Password reset failed: user not found for email %s", email)
+        logger.info("Password reset email sent")
         return jsonify({"error": "User not found"}), 404
 
     try:
         # Use consistent hashing method (match your register route)
         user.password = ph.hash(validated.new_password)  # ← Changed to direct ph.hash()
         db.session.commit()
-        logger.info("Password reset successful for user: %s", user.username)
+        logger.info(f"Password reset successful for user ID: {user.id}")
 
         return jsonify({
             "message": "Password has been reset successfully. You can now login with your new password."
