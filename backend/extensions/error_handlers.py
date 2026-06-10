@@ -2,6 +2,16 @@ from flask import jsonify, request
 import traceback
 from flask_limiter.errors import RateLimitExceeded
 from pydantic import ValidationError
+from jwt.exceptions import (
+    InvalidTokenError,
+    ExpiredSignatureError,
+)
+from flask_jwt_extended.exceptions import (
+    NoAuthorizationError,
+    InvalidHeaderError,
+    CSRFError,
+    RevokedTokenError
+)
 import logging
 logger = logging.getLogger(__name__)
 
@@ -17,10 +27,36 @@ def register_error_handlers(app):
         logger.warning(f"Bad Request: {e.description}")
         return jsonify(error="Bad Request", message=e.description), 400
 
-    @app.errorhandler(401)
-    def unauthorized(e):
-        logger.warning("Unauthorized access attempt")
-        return jsonify(error="Unauthorized", message="Authentication required"), 401
+    # ========== JWT ERRORS (Explicit) ==========
+    @app.errorhandler(CSRFError)
+    def csrf_error(e):
+        logger.warning(f"CSRF validation failed: {str(e)}")
+        return jsonify(error="CSRF Failed", message="Invalid CSRF token. Refresh the page."), 401
+
+    @app.errorhandler(NoAuthorizationError)
+    def no_auth(e):
+        logger.warning(f"No authorization token: {str(e)}")
+        return jsonify(error="Authentication Required", message="No token provided. Please login."), 401
+
+    @app.errorhandler(InvalidHeaderError)
+    def invalid_header(e):
+        logger.warning(f"Invalid authorization header: {str(e)}")
+        return jsonify(error="Invalid Token Format", message="Authorization header is malformed."), 401
+
+    @app.errorhandler(ExpiredSignatureError)
+    def token_expired(e):
+        logger.warning(f"Token expired: {str(e)}")
+        return jsonify(error="Token Expired", message="Your session has expired. Please login again."), 401
+
+    @app.errorhandler(InvalidTokenError)
+    def invalid_token(e):
+        logger.warning(f"Invalid token: {str(e)}")
+        return jsonify(error="Invalid Token", message="Invalid token. Please login again."), 401
+
+    @app.errorhandler(RevokedTokenError)
+    def revoked_token(e):
+        logger.warning(f"Token revoked: {str(e)}")
+        return jsonify(error="Token Revoked", message="You have been logged out. Please login again."), 401
 
     @app.errorhandler(404)
     def not_found(e):
