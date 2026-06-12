@@ -39,7 +39,7 @@ def preview():
 @calc_bp.route('/unsaved/analytics', methods=['POST'])
 @jwt_required()
 @limiter.limit('30 per minute')     # 20 per hour (do this later)
-def kpi():
+def unsaved_analytics():
     """
     Calculate unsaved retail analytics from transaction data in given date range.
     :return: JSON file
@@ -65,7 +65,7 @@ def kpi():
 @calc_bp.route('/saved/analytics', methods=['POST'])
 @jwt_required()
 @limiter.limit('30 per minute')
-def ml():
+def saved_analytics():
     """
     Calculate machine learning operations from transaction data.
     :return: JSON file
