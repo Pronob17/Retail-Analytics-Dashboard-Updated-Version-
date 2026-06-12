@@ -225,7 +225,7 @@ def login():
     if not user:
         # In your login function:
         client_ip = get_client_ip()
-        logger.warning(f"Login failed: user not found from IP: {client_ip}")
+        logger.warning(f"Failed login attempt from IP: {client_ip}")
         return jsonify({"error": "Invalid credentials"}), 401
 
     try:
