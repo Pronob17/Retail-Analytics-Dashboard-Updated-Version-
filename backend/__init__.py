@@ -67,6 +67,9 @@ def create_app(test_config=None):
     # ── CORS – allow frontend origins (update for production) ──
     # The flask extension for handling Cross Origin Resource Sharing (CORS) is initialized here by passing it
     # app object.
+    """
+    NOTE: cors will not be required for my future cases in production as we will be using docker and nginx and from the same origin.
+    """
     cors.init_app(
         app=app,
         resources={
