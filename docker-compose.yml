@@ -24,7 +24,7 @@ services:
       timeout: 5s
       retries: 5
 
-  rad-app:
+  rad-backend:
     build: ./backend
     image: rad-app:latest
     restart: unless-stopped
@@ -55,7 +55,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - rad-app
+      - rad-backend
 
 volumes:
   postgres_data:
