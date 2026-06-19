@@ -26,7 +26,7 @@ services:
 
   rad-backend:
     build: ./backend
-    image: rad-app:latest
+    image: rad-backend:latest
     restart: unless-stopped
     expose:
       - "5000"
