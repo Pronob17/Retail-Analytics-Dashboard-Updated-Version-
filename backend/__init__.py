@@ -121,41 +121,6 @@ def create_app(test_config=None):
     app.register_blueprint(post_bp, url_prefix='/api/posts')
     app.register_blueprint(calc_bp, url_prefix='/api/calculations')
 
-    # Base route link broadcasting in the base page of server,
-    # for personal use currently but later needs to be removed preferably, we will see.
-    @app.route('/', methods=['GET'])
-    def index():
-        return jsonify(
-            {
-                "name": "Flask Retail Analytics App.",
-                "version": "1.0",
-                "description": "Retail analytics app for simple & complex calculations and posts",
-                "endpoints": {
-                    "auth": {
-                        "register": "POST /auth/register",
-                        "login": "POST /auth/login",
-                        "profile": "GET /auth/profile (protected)",
-                        "logout": "POST /auth/logout (protected)",
-                        "refresh": "POST /auth/refresh (protected – silent token renewal)",
-                    },
-                    "blog": {
-                        "list_posts": "GET /posts",
-                        "create_post": "POST /posts (protected)",
-                        "get_post": "GET /posts/<id>",
-                        "update_post": "PUT /posts/<id> (protected)",
-                        "delete_post": "DELETE /posts/<id> (protected)",
-                        "my_posts": "GET /posts/my (protected)",
-                    },
-                    "calculations": {
-                        "kpi": "POST /kpi (protected)",
-                        "ml": "POST /ml (protected)",
-                        "preview": "GET /preview (protected)",
-                    }
-                },
-                "docs": "Coming soon here too."
-            }
-        ), 200
-
     # ====================== FINAL SETUP ======================
     # These must be called after blueprints are registered
     # Setting up the logging first
