@@ -34,7 +34,17 @@ def hash_dataframe(df):
         """
     if df is None or df.empty:
         return hashlib.md5(b"empty").hexdigest()
-    return hashlib.md5(df.to_csv(index=False, sort_columns=True).encode()).hexdigest()
+
+    try:
+        # ✅ FIX: sort_columns doesn't exist in pandas to_csv()
+        # Sort columns alphabetically before converting to CSV
+        df_sorted = df.sort_index(axis=1)
+        return hashlib.md5(df_sorted.to_csv(index=False).encode()).hexdigest()
+    except Exception as e:
+        logger.error(f"Hash generation failed: {e}")
+        # Fallback: hash shape + first row
+        fallback = f"{df.shape}{df.iloc[0].to_dict() if not df.empty else 'empty'}"
+        return hashlib.md5(fallback.encode()).hexdigest()
 
 
 class DataOrchestrator:
