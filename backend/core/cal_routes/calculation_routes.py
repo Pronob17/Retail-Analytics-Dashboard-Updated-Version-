@@ -50,11 +50,11 @@ def unsaved_analytics():
 
     # Calling the  loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
     orchestrator = DataOrchestrator(data)
-    cleaned_df, start_date, end_date = orchestrator.analytics_func()
+    cleaned_df, start_date, end_date, df_hash = orchestrator.analytics_func(use_cache=True, cache_timeout=300)
 
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
-    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date)
+    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date, df_hash)
 
     logger.info('Unsaved RAD route exited.')
 
@@ -76,17 +76,17 @@ def saved_analytics():
 
     # Calling the loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
     orchestrator = DataOrchestrator(data)
-    cleaned_df, start_date, end_date = orchestrator.analytics_func()
+    cleaned_df, start_date, end_date, df_hash = orchestrator.analytics_func()
 
     # creating the kpi class and performing various functions
     kpi_calculations = BasicCalculations()
-    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date)
+    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date, df_hash, use_cache=True)
 
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
-    ml_sales_forecast = ml_calculations.ml_sales_forecasting_func(cleaned_df)
-    ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(cleaned_df)
-    ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(cleaned_df)
+    ml_sales_forecast = ml_calculations.ml_sales_forecasting_func(cleaned_df, df_hash)
+    ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(cleaned_df, df_hash)
+    ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(cleaned_df, df_hash)
 
     results = {
         "KPIs": kpi_result,

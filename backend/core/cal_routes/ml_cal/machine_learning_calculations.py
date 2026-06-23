@@ -10,7 +10,10 @@ from sklearn.metrics import r2_score, mean_absolute_error
 import pandas as pd
 import time
 
+from ....extensions import cache  # ✅ Import cache
+
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -18,11 +21,21 @@ class MachineLearningCalculations:
     def __init__(self):
         pass
 
-    def ml_sales_forecasting_func(self, cleaned_df):
+    def ml_sales_forecasting_func(self, cleaned_df, df_hash=None, use_cache=True):
         """
         Calculates sales forecasting using Linear Regression.
         """
         logger.info('Sales forecasting function entered...')
+
+        # ✅ Check cache if hash provided
+        if use_cache and df_hash:
+            cache_key = f"ml_forecast:{df_hash}"
+            cached_result = cache.get(cache_key)
+            if cached_result is not None:
+                logger.info(f"✅ ML Forecast Cache HIT (hash: {df_hash[:8]})")
+                return cached_result
+
+        logger.info(f"🔄 ML Forecast Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
         start_time = time.time()
         ml_linear_regression_df = cleaned_df.copy()
 
@@ -65,15 +78,31 @@ class MachineLearningCalculations:
             'Next Day Predictions': round(next_day_prediction, 2),
         }
 
+        # ✅ Store in cache
+        if use_cache and df_hash:
+            cache_key = f"ml_forecast:{df_hash}"
+            cache.set(cache_key, sales_forecast_dict, timeout=600)  # 10 minutes
+            logger.info(f"💾 ML Forecast Cached (hash: {df_hash[:8]})")
+
         logger.info(f"Time taken in sales forcasting: {(time.time() - start_time):.4f}")
         return sales_forecast_dict
 
-    def ml_customer_segmentation_func(self, cleaned_df, k_range=range(1, 11)):
+    def ml_customer_segmentation_func(self, cleaned_df, df_hash=None, use_cache=True, k_range=range(1, 11)):
         """
         Performs RFM-based customer segmentation using KMeans.
         Now accepts cleaned_df as a parameter.
         """
         logger.info('Customer Segmentation function entered...')
+
+        # ✅ Check cache if hash provided
+        if use_cache and df_hash:
+            cache_key = f"ml_segmentation:{df_hash}"
+            cached_result = cache.get(cache_key)
+            if cached_result is not None:
+                logger.info(f"✅ ML Segmentation Cache HIT (hash: {df_hash[:8]})")
+                return cached_result
+
+        logger.info(f"🔄 ML Segmentation Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
         start_time = time.time()
         try:
             df = cleaned_df.copy()
@@ -93,7 +122,8 @@ class MachineLearningCalculations:
             # Optimal K calculation
             wcss = []
             for k in k_range:
-                p = Pipeline([('scaler', StandardScaler()), ('kmeans', KMeans(n_clusters=k, random_state=42, n_init=10))])
+                p = Pipeline(
+                    [('scaler', StandardScaler()), ('kmeans', KMeans(n_clusters=k, random_state=42, n_init=10))])
                 p.fit(X)
                 wcss.append(p.named_steps['kmeans'].inertia_)
 
@@ -116,8 +146,7 @@ class MachineLearningCalculations:
             dbi_score = davies_bouldin_score(scaled_X, rfm['Segment'])
             reliability_pct = round(max(0.0, 1 - (dbi_score / 2)) * 100, 2)
 
-            logger.info(f"Time taken in customer segmentation: {(time.time() - start_time):.4f}")
-            return {
+            result = {
                 'status': 'success',
                 'best_k': int(best_k),
                 'reliability_percentage': f"{reliability_pct}%",
@@ -126,14 +155,33 @@ class MachineLearningCalculations:
 
         except Exception as e:
             logger.error(f"Segmentation failed: {e}")
-            return {'status': 'error', 'message': str(e)}
+            result = {'status': 'error', 'message': str(e)}
 
-    def ml_customer_lifetime_value_func(self, cleaned_df):
+        # ✅ Store in cache
+        if use_cache and df_hash and result.get('status') == 'success':
+            cache_key = f"ml_segmentation:{df_hash}"
+            cache.set(cache_key, result, timeout=600)  # 10 minutes
+            logger.info(f"💾 ML Segmentation Cached (hash: {df_hash[:8]})")
+
+        logger.info(f"Time taken in customer segmentation: {(time.time() - start_time):.4f}")
+        return result
+
+    def ml_customer_lifetime_value_func(self, cleaned_df, df_hash=None, use_cache=True):
         """
         Calculates CLV using Regression.
         Now accepts cleaned_df as a parameter.
         """
         logger.info('CLV function entered...')
+
+        # ✅ Check cache if hash provided
+        if use_cache and df_hash:
+            cache_key = f"ml_clv:{df_hash}"
+            cached_result = cache.get(cache_key)
+            if cached_result is not None:
+                logger.info(f"✅ ML CLV Cache HIT (hash: {df_hash[:8]})")
+                return cached_result
+
+        logger.info(f"🔄 ML CLV Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
         start_time = time.time()
         try:
             df = cleaned_df.copy()
@@ -166,8 +214,7 @@ class MachineLearningCalculations:
                 by='CLV_Predicted', ascending=False
             ).head(10).to_dict(orient='records')
 
-            logger.info(f"Time taken to find customer lifetime value: {(time.time() - start_time):.4f}")
-            return {
+            result = {
                 'status': 'success',
                 'reliability': f"{round(max(0, r2_test) * 100, 2)}%",
                 'mean_absolute_error': round(mae, 2),
@@ -176,4 +223,13 @@ class MachineLearningCalculations:
 
         except Exception as e:
             logger.error(f"CLV calculation failed: {e}")
-            return {'status': 'error', 'message': str(e)}
+            result = {'status': 'error', 'message': str(e)}
+
+        # ✅ Store in cache
+        if use_cache and df_hash and result.get('status') == 'success':
+            cache_key = f"ml_clv:{df_hash}"
+            cache.set(cache_key, result, timeout=600)  # 10 minutes
+            logger.info(f"💾 ML CLV Cached (hash: {df_hash[:8]})")
+
+        logger.info(f"Time taken to find customer lifetime value: {(time.time() - start_time):.4f}")
+        return result

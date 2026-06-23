@@ -1,6 +1,8 @@
 import pandas as pd
 import time
 
+from ....extensions import cache
+
 import logging
 logger = logging.getLogger(__name__)
 
@@ -17,15 +19,28 @@ class BasicCalculations:
         self.average_days_between_purchases = None
         self.net_sales = None
 
-    def kpi_calculation_func(self, main_df, start_date, end_date):
+    def kpi_calculation_func(self, main_df, start_date, end_date, df_hash=None, use_cache=True):
         """
         This function calculates the dataframe and gives kpi as results.
         :param main_df:
         :param start_date:
         :param end_date:
+        :param df_hash:
+        :param use_cache:
         :return: result as dictionary
         """
         start_time = time.time()
+
+        # ✅ Check cache if hash provided
+        if use_cache and df_hash:
+            cache_key = f"kpi:{df_hash}"
+            cached_result = cache.get(cache_key)
+            if cached_result is not None:
+                logger.info(f"✅ KPI Cache HIT (hash: {df_hash[:8]})")
+                return cached_result
+        # ✅ Add this line for cache miss
+        logger.info(f"🔄 KPI Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
+
         # convert to pandas datetime to make sure it's in datetime format
         start_date_pd = pd.to_datetime(start_date)
         end_date_pd = pd.to_datetime(end_date)
@@ -123,6 +138,12 @@ class BasicCalculations:
             except Exception as e:
                 logger.warning(f'Exception in Rounding off {key}: {e}')
                 result[key] = values
+
+        # ✅ Store in cache
+        if use_cache and df_hash:
+            cache_key = f"kpi:{df_hash}"
+            cache.set(cache_key, result, timeout=300)  # 5 minutes TTL
+            logger.info(f"💾 KPI Cached (hash: {df_hash[:8]})")
 
         duration = time.time() - start_time
         logger.info(f"KPI Payload generated in {duration:.4f} seconds for {len(filtered_df)} rows.")
