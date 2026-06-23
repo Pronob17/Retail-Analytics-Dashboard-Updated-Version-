@@ -162,6 +162,7 @@ def create_app(test_config=None):
         return 1 / 0  # This triggers a crash
 
     @app.route('/health', methods=['GET'])
+    @limiter.exempt
     def health_check():
         return {"status": "healthy"}, 200
 
