@@ -1,5 +1,6 @@
 # All the flask extension objects are imported here for object instance creation.
 import os
+from flask_caching import Cache
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
@@ -37,3 +38,6 @@ limiter = Limiter(
 
 # Mail recovery service
 mail = Mail()
+
+# Adding cache instance
+cache = Cache()

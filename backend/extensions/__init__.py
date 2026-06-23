@@ -1,4 +1,4 @@
-from .extensions import jwt, db, migrate, cors, limiter, mail
+from .extensions import jwt, db, migrate, cors, limiter, mail, cache
 from .logging import setup_logging
 from .models import User, Post, Calculation
 from .validators import AuthPydantic, DataPydantic, ForgotPasswordSchema, ResetPasswordSchema
@@ -9,6 +9,7 @@ __all__ = [
     'db',
     'migrate',
     'cors',
+    'cache',
     'User',
     'Post',
     'Calculation',

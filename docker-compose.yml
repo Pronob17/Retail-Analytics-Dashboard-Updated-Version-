@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:15-alpine
+    container_name: rad-db
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -13,9 +14,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - rad-network
 
   valkey:
     image: valkey/valkey:7-alpine
+    container_name: rad-valkey
     command: valkey-server --protected-mode no
     restart: always
     healthcheck:
@@ -23,22 +27,42 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - rad-network
 
   rad-backend:
     build: ./backend
     image: rad-backend:latest
+    container_name: rad-backend
     restart: unless-stopped
     expose:
       - "5000"
     environment:
+      # Flask
+      FLASK_APP: ${FLASK_APP}
+      FLASK_ENV: ${FLASK_ENV}
+      DEBUG: ${DEBUG}
+      # Security
       SECRET_KEY: ${SECRET_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      # Database
       DATABASE_URL: ${DATABASE_URL}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      # Cache & Rate Limiting
       RATELIMIT_STORAGE_URI: ${RATELIMIT_STORAGE_URI}
+      VALKEY_HOST: ${VALKEY_HOST}
+      VALKEY_PORT: ${VALKEY_PORT}
+      VALKEY_DB: ${VALKEY_DB}
+      # Email
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER}
+      # Timezone
       TZ: ${TZ}
+      # Docker environment flag
+      RUNNING_IN_DOCKER: "true"
     depends_on:
       valkey:
         condition: service_healthy
@@ -46,9 +70,19 @@ services:
         condition: service_healthy
     volumes:
       - ./instance:/app/instance
+      - ./logs:/app/logs
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - rad-network
 
   nginx:
     image: nginx:alpine
+    container_name: rad-nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -56,7 +90,19 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - rad-backend
+      rad-backend:
+        condition: service_healthy
+    networks:
+      - rad-network
+
+# NOTE: Network and Volumes defined outside service
+networks:
+  rad-network:
+    driver: bridge
+    name: rad-network
 
 volumes:
   postgres_data:
+    name: rad_postgres_data
+  valkey_data:
+    name: rad_valkey_data

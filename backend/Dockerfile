@@ -18,7 +18,9 @@ RUN apk add --no-cache \
     musl-dev \
     postgresql-dev \
     libffi-dev \
-    openssl-dev
+    openssl-dev \
+    curl \
+    && rm -rf /var/cache/apk/*
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \

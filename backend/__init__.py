@@ -19,7 +19,8 @@ from .extensions import (
     setup_logging,
     register_error_handlers,
     limiter,
-    mail
+    mail,
+    cache
 
 )
 # From the core package we have imported the blueprints to be registered here and hence register the operations to the
@@ -107,6 +108,9 @@ def create_app(test_config=None):
             # returning None will trigger a 401 Unauthorized automatically.
             return None
 
+    # Initializing cache
+    cache.init_app(app)
+
     # Initializing the db database and connecting the database here to 'app' object.
     db.init_app(app)
 
@@ -160,6 +164,61 @@ def create_app(test_config=None):
     @app.route('/health', methods=['GET'])
     def health_check():
         return {"status": "healthy"}, 200
+
+    @app.route('/test-cache')
+    def test_cache():
+        """Test endpoint to verify cache is working"""
+        import valkey
+        from flask import jsonify
+
+        try:
+            # Try to set a value using Flask-Cache
+            cache.set('test_key', 'Hello from Valkey!', timeout=60)
+            value = cache.get('test_key')
+            cache_status = "Connected"
+            cache_message = "Cache is working!"
+        except Exception as e:
+            value = None
+            cache_status = "Error"
+            cache_message = f"Cache connection failed: {str(e)}"
+            app.logger.error(f"Cache error: {str(e)}")
+
+        # Test direct Valkey connection
+        try:
+            # ✅ Use CACHE_REDIS_HOST (not CACHE_VALKEY_HOST)
+            client = valkey.Valkey(
+                host=app.config.get('CACHE_REDIS_HOST', 'valkey'),  # ← Fixed
+                port=int(app.config.get('CACHE_REDIS_PORT', 6379)),  # ← Fixed
+                decode_responses=True,
+                socket_connect_timeout=5
+            )
+            client.ping()
+            valkey_status = "Connected"
+            valkey_message = "Valkey server is reachable"
+        except Exception as e:
+            valkey_status = "Error"
+            valkey_message = f"Valkey connection failed: {str(e)}"
+            app.logger.error(f"Valkey error: {str(e)}")
+
+        return jsonify({
+            'cache': {
+                'status': cache_status,
+                'message': cache_message,
+                'test_value': value,
+            },
+            'valkey': {
+                'status': valkey_status,
+                'message': valkey_message,
+            },
+            'config': {
+                # ✅ Use CACHE_REDIS_HOST (not CACHE_VALKEY_HOST)
+                'host': app.config.get('CACHE_REDIS_HOST'),
+                'port': app.config.get('CACHE_REDIS_PORT'),
+                'db': app.config.get('CACHE_REDIS_DB'),
+                'type': app.config.get('CACHE_TYPE'),
+                'url': app.config.get('CACHE_REDIS_URL'),
+            }
+        })
 
     return app
 

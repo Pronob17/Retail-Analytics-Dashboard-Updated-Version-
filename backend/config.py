@@ -72,3 +72,16 @@ class Config:
 
     # Password Reset Token Expiry (seconds)
     PASSWORD_RESET_TOKEN_EXPIRY = 3600  # 1 hour
+
+    # ==================== CACHE CONFIG ====================
+    # ==================== CACHE CONFIG ====================
+    # ✅ Fix: Use RedisCache with correct variable names
+    CACHE_TYPE = "RedisCache"
+    CACHE_REDIS_HOST = os.getenv('VALKEY_HOST', 'valkey')  # ← Changed from CACHE_VALKEY_HOST
+    CACHE_REDIS_PORT = int(os.getenv('VALKEY_PORT', 6379))  # ← Changed from CACHE_VALKEY_PORT
+    CACHE_REDIS_DB = int(os.getenv('VALKEY_DB', 0))  # ← Added
+    CACHE_REDIS_URL = os.getenv('RATELIMIT_STORAGE_URI', 'redis://valkey:6379/0')  # ← Added
+    CACHE_KEY_PREFIX = 'rad_cache:'
+    CACHE_DEFAULT_TIMEOUT = 300
+    CACHE_REDIS_SOCKET_TIMEOUT = 5
+    CACHE_REDIS_CONNECT_RETRY = 3
