@@ -83,6 +83,9 @@ services:
   nginx:
     image: nginx:alpine
     container_name: rad-nginx
+    environment:
+      # Timezone
+      TZ: ${TZ}
     restart: unless-stopped
     ports:
       - "80:80"
