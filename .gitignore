@@ -33,3 +33,6 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
+# the image
+rad-all-images.tar.gz
+
