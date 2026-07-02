@@ -1,0 +1,5 @@
+# ntfy.yml
+base-url: "http://localhost:8080"
+listen-http: ":80"
+cache-file: "/var/lib/ntfy/cache.db"
+behind-proxy: false

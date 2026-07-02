@@ -98,6 +98,23 @@ services:
     networks:
       - rad-network
 
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: rad-ntfy
+    restart: unless-stopped
+    command: serve
+    ports:
+      - "8080:80"
+    volumes:
+      - ./ntfy.yml:/etc/ntfy/server.yml:ro
+      - ntfy_data:/var/lib/ntfy
+    expose:
+      - "80"
+    networks:
+      - rad-network
+    environment:
+      - TZ=${TZ}
+
 # NOTE: Network and Volumes defined outside service
 networks:
   rad-network:
@@ -109,3 +126,4 @@ volumes:
     name: rad_postgres_data
   valkey_data:
     name: rad_valkey_data
+  ntfy_data: { }
