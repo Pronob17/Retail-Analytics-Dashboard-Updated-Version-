@@ -1,5 +1,4 @@
-# ntfy.yml
-base-url: "http://localhost:8080"
+base-url: "http://ntfy.local/"
 listen-http: ":80"
 cache-file: "/var/lib/ntfy/cache.db"
-behind-proxy: false
+behind-proxy: true          # ✅ Nginx is the proxy
