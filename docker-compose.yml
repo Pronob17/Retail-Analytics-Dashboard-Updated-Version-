@@ -104,7 +104,7 @@ services:
     restart: unless-stopped
     command: serve
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - ./ntfy.yml:/etc/ntfy/server.yml:ro
       - ntfy_data:/var/lib/ntfy
