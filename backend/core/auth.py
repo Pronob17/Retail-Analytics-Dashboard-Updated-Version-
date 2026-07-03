@@ -57,7 +57,8 @@ from ..extensions import (
     limiter,
     mail,
     ForgotPasswordSchema,
-    ResetPasswordSchema
+    ResetPasswordSchema,
+    send_ntfy
 )
 # verifying the signatures
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
@@ -143,6 +144,11 @@ def register():
         auth_data = AuthPydantic(**data)
     except ValidationError as e:
         logger.warning("Registration validation failed: %s", e.errors())
+        # for alert
+        send_ntfy(
+            topic='warning',
+            message=f"Registration validation failed: {e.errors()}"
+        )
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
@@ -150,10 +156,18 @@ def register():
 
     if not username or not password:
         logger.warning("Registration failed: username or password missing")
+        send_ntfy(
+            topic='warning',
+            message="Registration failed: username or password missing"
+        )
         return jsonify({"error": "Username and Password are required"}), 400
 
     if User.query.filter_by(username=username).first():
         logger.warning("Registration failed: username already exists")
+        send_ntfy(
+            topic='warning',
+            message="Registration failed: username already exists"
+        )
         return jsonify({"error": f"Username '{username}' already taken"}), 409
 
     try:
@@ -165,10 +179,18 @@ def register():
         db.session.commit()
 
         logger.info(f"User registered successfully (ID: {new_user.id})")
+        send_ntfy(
+            topic='info',
+            message=f"User registered successfully (ID: {new_user.id})"
+        )
         return jsonify({"message": "User created", "username": username}), 201
 
     except Exception as e:
         logger.error("Unexpected error during user registration", exc_info=True)
+        send_ntfy(
+            topic='error',
+            message="Unexpected error during user registration"
+        )
         db.session.rollback()
         return jsonify({"error": "Internal server error"}), 500
 
@@ -213,6 +235,10 @@ def login():
         auth_data = AuthPydantic(**data)
     except ValidationError as e:
         logger.warning("Login validation failed: %s", e.errors())
+        send_ntfy(
+            topic='error',
+            message=f"Login validation failed: {e.errors()}"
+        )
         return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
@@ -220,6 +246,10 @@ def login():
 
     if not username or not password:
         logger.warning("Login failed: username or password missing")
+        send_ntfy(
+            topic='warning',
+            message="Login failed: username or password missing"
+        )
         return jsonify({"error": "Username and Password are required"}), 400
 
     user = User.query.filter_by(username=username).first()
@@ -228,6 +258,10 @@ def login():
         # In your login function:
         client_ip = get_client_ip()
         logger.warning(f"Failed login attempt from IP: {client_ip}")
+        send_ntfy(
+            topic='warning',
+            message=f"Failed login attempt from IP: {client_ip}",
+        )
         return jsonify({"error": "Invalid credentials"}), 401
 
     try:
@@ -258,6 +292,10 @@ def login():
     set_refresh_cookies(resp, refresh_token_created)
 
     logger.info(f"User logged in successfully (ID: {user.id})")
+    send_ntfy(
+        topic="info",
+        message=f"User successfully logged into the system",
+    )
     return resp, 200
 
 
@@ -292,6 +330,10 @@ def logout():
     unset_jwt_cookies(resp)                     # Clears cookies
 
     logger.info("User logged out successfully")
+    send_ntfy(
+        topic="info",
+        message=f"User logged out successfully",
+    )
     return resp, 200
 
 

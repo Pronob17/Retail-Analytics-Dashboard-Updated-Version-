@@ -7,7 +7,7 @@ from .utils import DataOrchestrator
 from .basic_cal import BasicCalculations
 from .preview_stats import PreviewStats
 from .ml_cal import MachineLearningCalculations
-from ...extensions import limiter
+from ...extensions import limiter, send_ntfy
 
 calc_bp = Blueprint('calculations', __name__)
 
@@ -21,6 +21,10 @@ def preview():
     :return: dictionary of the dataframe.
     """
     logger.info('preview route entered...')
+    send_ntfy(
+        "info",
+        f"Preview route entered..."
+    )
     # 1. Receive data from the frontend tunnel.
     data = request.get_json()
 
@@ -31,6 +35,12 @@ def preview():
     # 3. Passing the loaded_df to PreviewStats class for Summary Statistics
     preview_data = PreviewStats(loaded_df)
     summary_statistics = preview_data.summary_statistics_func()
+
+    logger.info('Preview statistics route exited...')
+    send_ntfy(
+        "info",
+        f"Preview statistics route exited..."
+    )
 
     return jsonify(summary_statistics)
 
@@ -45,6 +55,10 @@ def unsaved_analytics():
     :return: JSON file
     """
     logger.info('Unsaved analytics route entered...')
+    send_ntfy(
+        "info",
+        f"Unsaved analytics route entered..."
+    )
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
@@ -56,7 +70,11 @@ def unsaved_analytics():
     kpi_calculations = BasicCalculations()
     kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date, df_hash)
 
-    logger.info('Unsaved RAD route exited.')
+    logger.info('Unsaved analytics route exited.')
+    send_ntfy(
+        "info",
+        f"Unsaved analytics route exited..."
+    )
 
     return jsonify(kpi_result)
 
@@ -70,7 +88,11 @@ def saved_analytics():
     Calculate machine learning operations from transaction data.
     :return: JSON file
     """
-    logger.info('Saved retail analytics route entered...')
+    logger.info('Saved analytics route entered...')
+    send_ntfy(
+        "info",
+        f"Saved analytics route entered..."
+    )
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
@@ -95,7 +117,11 @@ def saved_analytics():
         "Customer Lifetime Value": ml_customer_lifetime_value
     }
 
-    logger.info('Saved RAD route exited.')
+    logger.info('Saved analytics route exited.')
+    send_ntfy(
+        "info",
+        f"Saved analytics route exited..."
+    )
     return jsonify(results)
 
 

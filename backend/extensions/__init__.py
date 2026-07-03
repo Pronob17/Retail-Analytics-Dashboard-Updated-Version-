@@ -3,6 +3,7 @@ from .logging import setup_logging
 from .models import User, Post, Calculation
 from .validators import AuthPydantic, DataPydantic, ForgotPasswordSchema, ResetPasswordSchema
 from .error_handlers import register_error_handlers
+from .ntfy import send_ntfy
 
 __all__ = [
     'jwt',
@@ -10,6 +11,7 @@ __all__ = [
     'migrate',
     'cors',
     'cache',
+    'send_ntfy',
     'User',
     'Post',
     'Calculation',
