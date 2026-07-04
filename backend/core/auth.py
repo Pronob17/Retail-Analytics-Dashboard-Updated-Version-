@@ -270,9 +270,17 @@ def login():
         logger.info(f"User logged in successfully (ID: {user.id})")  # ID is fine (not personal)
     except exceptions.VerifyMismatchError:
         logger.warning("Login failed: incorrect password")
+        send_ntfy(
+            topic='warning',
+            message="Login failed: incorrect password"
+        )
         return jsonify({"error": "Invalid credentials"}), 401
     except Exception as e:
         logger.error("Argon2 verification error", exc_info=True)
+        send_ntfy(
+            topic='warning',
+            message=f"Argon2 verification error: {e}"
+        )
         return jsonify({"error": "Internal server error"}), 500
 
     # Token creation
