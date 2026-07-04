@@ -14,7 +14,7 @@ from flask_jwt_extended.exceptions import (
     RevokedTokenError
 )
 
-from ntfy import send_ntfy
+from .ntfy import send_ntfy
 import logging
 logger = logging.getLogger(__name__)
 
