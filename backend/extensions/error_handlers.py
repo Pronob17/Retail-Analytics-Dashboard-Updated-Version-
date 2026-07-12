@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 def monitor_push_func(request_data):
     try:
         response = requests.post(
-            'http://127.0.0.1:8020/api/monitor/schedules',
+            'http://192.168.1.6:8020/api/monitor/schedules',
             json={
                 "message": request_data
             }
