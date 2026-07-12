@@ -8,6 +8,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_mail import Mail
+from flask_apscheduler import APScheduler
 
 # This ensures it looks for the service name 'redis' defined in your YAML
 redis_host = os.getenv("RATELIMIT_STORAGE_URI", "redis://redis:6379/0")
@@ -41,3 +42,6 @@ mail = Mail()
 
 # Adding cache instance
 cache = Cache()
+
+# scheduler need to be added later, up for debate, we will see
+scheduler = APScheduler()
