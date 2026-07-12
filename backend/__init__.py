@@ -28,7 +28,8 @@ from .extensions import (
 from .core import (
     auth_bp,
     post_bp,
-    calc_bp
+    calc_bp,
+    monitor_bp
 )
 
 
@@ -124,6 +125,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp, url_prefix='/api/authentications')
     app.register_blueprint(post_bp, url_prefix='/api/posts')
     app.register_blueprint(calc_bp, url_prefix='/api/calculations')
+    app.register_blueprint(monitor_bp, url_prefix='/api/monitor')
 
     # ====================== FINAL SETUP ======================
     # These must be called after blueprints are registered
