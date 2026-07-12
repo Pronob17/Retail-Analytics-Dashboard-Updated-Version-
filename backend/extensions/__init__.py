@@ -4,7 +4,6 @@ from .models import User, Post, Calculation
 from .validators import AuthPydantic, DataPydantic, ForgotPasswordSchema, ResetPasswordSchema
 from .error_handlers import register_error_handlers
 from .ntfy import send_ntfy
-from .monitor import Monitor
 
 __all__ = [
     'jwt',
@@ -23,6 +22,5 @@ __all__ = [
     'limiter',
     'mail',
     'ForgotPasswordSchema',
-    'ResetPasswordSchema',
-    'Monitor'
+    'ResetPasswordSchema'
 ]
