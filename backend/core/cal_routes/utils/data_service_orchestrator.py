@@ -1,15 +1,15 @@
-from flask import jsonify
-from pydantic import ValidationError
-import logging
-import hashlib
-logger = logging.getLogger(__name__)
-
 from ....extensions import (
     db,
     Calculation,
     DataPydantic,
 )
 from ..utils import Loader, Cleaner
+
+from flask import jsonify
+from pydantic import ValidationError
+import logging
+import hashlib
+logger = logging.getLogger(__name__)
 
 
 def validator_func(data):
@@ -55,7 +55,8 @@ class DataOrchestrator:
     def analytics_func(self, use_cache=True, cache_timeout=300):
         loaded_df, start_date, end_date = validator_func(self.data)
 
-        # send the loaded_df to hash_dataframe function as in cleaned_df the data may change in the same df?
+        # send the loaded_df to hash_dataframe function as in cleaned_df
+        # the data may change in the same df?
         df_hash = hash_dataframe(loaded_df)
         logger.info(f"Dataframe hash: {df_hash[:8]}...")
 

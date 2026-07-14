@@ -1,13 +1,13 @@
-from flask import Blueprint, jsonify, request
-from flask_jwt_extended import jwt_required, current_user
-import logging
-logger = logging.getLogger(__name__)
-
 from .utils import DataOrchestrator
 from .basic_cal import BasicCalculations
 from .preview_stats import PreviewStats
 from .ml_cal import MachineLearningCalculations
 from ...extensions import limiter
+
+from flask import Blueprint, jsonify, request
+from flask_jwt_extended import jwt_required, current_user
+import logging
+logger = logging.getLogger(__name__)
 
 calc_bp = Blueprint('calculations', __name__)
 
@@ -17,14 +17,16 @@ calc_bp = Blueprint('calculations', __name__)
 @limiter.limit('20 per hour')
 def preview():
     """
-    Show the overall statistics of the dataset given, like the missing values etc.
+    Show the overall statistics of the dataset given, like the
+    missing values etc.
     :return: dictionary of the dataframe.
     """
     logger.info('preview route entered...')
     # 1. Receive data from the frontend tunnel.
     data = request.get_json()
 
-    # 2. Calling the  loader_cleaner_helper_func function for loading and converting it to dataframe.
+    # 2. Calling the  loader_cleaner_helper_func function for loading
+    # and converting it to dataframe.
     orchestrator = DataOrchestrator(data)
     loaded_df, start_date, end_date = orchestrator.preview_func()
 
@@ -37,13 +39,13 @@ def preview():
     return jsonify(summary_statistics)
 
 
-
 @calc_bp.route('/unsaved/analytics', methods=['POST'])
 @jwt_required()
 @limiter.limit('30 per minute')     # 20 per hour (do this later)
 def unsaved_analytics():
     """
-    Calculate unsaved retail analytics from transaction data in given date range.
+    Calculate unsaved retail analytics from transaction data
+    in given date range.
     :return: JSON file
     """
     logger.info('Unsaved analytics route entered...')
@@ -51,13 +53,16 @@ def unsaved_analytics():
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
-    # Calling the  loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
+    # Calling the  loader_cleaner_helper_func function for loading
+    # and cleaning the data and converting it to dataframe.
     orchestrator = DataOrchestrator(data)
-    cleaned_df, start_date, end_date, df_hash = orchestrator.analytics_func(use_cache=True, cache_timeout=300)
+    cleaned_df, start_date, end_date, df_hash = orchestrator.analytics_func(
+        use_cache=True, cache_timeout=300)
 
     # now calculating kpi by passing the cleaned_df, start_date and end_date
     kpi_calculations = BasicCalculations()
-    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date, df_hash)
+    kpi_result = kpi_calculations.kpi_calculation_func(
+        cleaned_df, start_date, end_date, df_hash)
 
     logger.info('Unsaved analytics route exited.')
 
@@ -78,25 +83,30 @@ def saved_analytics():
     # 1. Receive data from the frontend tunnel
     data = request.get_json()
 
-    # Calling the loader_cleaner_helper_func function for loading and cleaning the data and converting it to dataframe.
+    # Calling the loader_cleaner_helper_func function for loading
+    # and cleaning the data and converting it to dataframe.
     orchestrator = DataOrchestrator(data)
     cleaned_df, start_date, end_date, df_hash = orchestrator.analytics_func()
 
     # creating the kpi class and performing various functions
     kpi_calculations = BasicCalculations()
-    kpi_result = kpi_calculations.kpi_calculation_func(cleaned_df, start_date, end_date, df_hash, use_cache=True)
+    kpi_result = kpi_calculations.kpi_calculation_func(
+        cleaned_df, start_date, end_date, df_hash, use_cache=True)
 
     # creating the machine learning class and performing various functions
     ml_calculations = MachineLearningCalculations()
-    ml_sales_forecast = ml_calculations.ml_sales_forecasting_func(cleaned_df, df_hash)
-    ml_customer_segmentation = ml_calculations.ml_customer_segmentation_func(cleaned_df, df_hash)
-    ml_customer_lifetime_value = ml_calculations.ml_customer_lifetime_value_func(cleaned_df, df_hash)
+    ml_sal_forc = ml_calculations.ml_sales_forecasting_func(
+        cleaned_df, df_hash)
+    ml_cust_seg = ml_calculations.ml_customer_segmentation_func(
+        cleaned_df, df_hash)
+    ml_clv = ml_calculations.ml_customer_lifetime_value_func(
+        cleaned_df, df_hash)
 
     results = {
         "KPIs": kpi_result,
-        "Sales Forecast": ml_sales_forecast,
-        "Customer Segmentation": ml_customer_segmentation,
-        "Customer Lifetime Value": ml_customer_lifetime_value
+        "Sales Forecast": ml_sal_forc,
+        "Customer Segmentation": ml_cust_seg,
+        "Customer Lifetime Value": ml_clv
     }
 
     logger.info('Saved analytics route exited.')

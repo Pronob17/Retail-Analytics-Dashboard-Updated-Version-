@@ -26,7 +26,8 @@ class Cleaner:
         # Take the copy of the dataframe
         df = loaded_df.copy()
 
-        # TIP: Converting to datetime early is smart for downstream feature engineering.
+        # TIP: Converting to datetime early is smart
+        # for downstream feature engineering.
         if 'Date' in df.columns:
             df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
 
@@ -38,7 +39,8 @@ class Cleaner:
         all_except_id_columns = [col for col in df.columns if 'ID' not in col]
 
         # filter out the date column
-        numerical_categorical_columns = [col for col in all_except_id_columns if col != 'Date']
+        numerical_categorical_columns = [
+            col for col in all_except_id_columns if col != 'Date']
 
         # convert the convertable numerical column
         num_col = []
@@ -50,7 +52,8 @@ class Cleaner:
             # numerical ratio
             numeric_ratio = converted.notna().sum() / len(df)
 
-            # check 50% threshold and then convert to numeric if greater than that
+            # check 50% threshold and then convert to numeric
+            # if greater than that
             if numeric_ratio > 0.5:
                 df[col] = converted
                 num_col.append(col)
@@ -81,23 +84,30 @@ class Cleaner:
         processed_array = preprocessor.fit_transform(df)
 
         # convert to dataframe
-        # WARNING: processed_df changes the original column order to [num_cols, cat_cols]
+        # WARNING: processed_df changes
+        # the original column order to [num_cols, cat_cols]
         processed_df = pd.DataFrame(processed_array, columns=num_col + cat_col)
 
         # add the id columns
         # REASSEMBLY
-        # Using reset_index(drop=True) is crucial here to prevent alignment issues—good job.
-        processed_final_df = pd.concat([df[all_id_columns].reset_index(drop=True), processed_df], axis=1)
+        # Using reset_index(drop=True) is crucial here
+        # to prevent alignment issues—good job.
+        processed_final_df = pd.concat(
+            [df[all_id_columns].reset_index(drop=True), processed_df], axis=1)
 
-        # Ensure 'Date' exists before trying to concat it back to avoid KeyErrors
+        # Ensure 'Date' exists before trying
+        # to concat it back to avoid KeyErrors
         if 'Date' in df.columns:
-            cleaned_df = pd.concat([processed_final_df, df['Date'].reset_index(drop=True)], axis=1)
+            cleaned_df = pd.concat(
+                [processed_final_df, df['Date'].reset_index(drop=True)],
+                axis=1)
         else:
             cleaned_df = processed_final_df
 
         # Ensure key columns have correct types
         if "TransactionID" in cleaned_df.columns:
-            cleaned_df["TransactionID"] = cleaned_df["TransactionID"].astype(str)
+            cleaned_df["TransactionID"] = cleaned_df[
+                "TransactionID"].astype(str)
         if "CustomerID" in cleaned_df.columns:
             cleaned_df["CustomerID"] = cleaned_df["CustomerID"].astype(str)
 

@@ -1,10 +1,11 @@
 # This module converts the JSON data received from request to dataframe.
+from importlib.resources import files
+
 import os
 import pandas as pd
 import json
 import logging
 logger = logging.getLogger(__name__)
-from importlib.resources import files
 
 
 class Loader:
@@ -13,16 +14,18 @@ class Loader:
 
     def json_to_df_func(self, transactions):
         """
-        Converts list of transaction dicts → DataFrame with standardized columns
+        Converts list of transaction dicts → DataFrame
+        with standardized columns
         using the mapping file stored inside the package.
         """
         logger.info('Loader function entered...')
 
         try:
-            # ─── Load mapping file from package resources ─────────────────────
-            # This works reliably whether running from source, installed package,
+            # ─── Load mapping file from package resources ────────────────────
+            # This works reliably whether running from source,
+            # installed package,
             # PyInstaller, Docker, etc.
-            json_file = files(__package__) / "columns_dictionary_restricted.json"
+            json_file = files(__package__)/"columns_dictionary_restricted.json"
 
             with json_file.open("r", encoding="utf-8") as f:
                 mapper_dictionary = json.load(f)
@@ -30,9 +33,11 @@ class Loader:
             logger.info(f"Successfully loaded column mapper with {len(mapper_dictionary)} entries.")
 
         except Exception as e:
-            logger.error(f"Failed to load columns_dictionary_restricted.json: {e}")
+            logger.error(
+                f"Failed to load columns_dictionary_restricted.json: {e}")
             raise RuntimeError(
-                "Column mapping file 'columns_dictionary_restricted.json' not found. "
+                """Column mapping file
+                'columns_dictionary_restricted.json' not found."""
                 "Make sure it exists in backend/core/cal_routes/utils/"
             ) from e
 

@@ -81,13 +81,18 @@ class MachineLearningCalculations:
         # ✅ Store in cache
         if use_cache and df_hash:
             cache_key = f"ml_forecast:{df_hash}"
-            cache.set(cache_key, sales_forecast_dict, timeout=600)  # 10 minutes
+            cache.set(cache_key, sales_forecast_dict, timeout=600)
             logger.info(f"💾 ML Forecast Cached (hash: {df_hash[:8]})")
 
-        logger.info(f"Time taken in sales forcasting: {(time.time() - start_time):.4f}")
+        logger.info(f"Time taken in sales forcasting: {
+            (time.time() - start_time):.4f}")
         return sales_forecast_dict
 
-    def ml_customer_segmentation_func(self, cleaned_df, df_hash=None, use_cache=True, k_range=range(1, 11)):
+    def ml_customer_segmentation_func(self,
+                                      cleaned_df,
+                                      df_hash=None,
+                                      use_cache=True,
+                                      k_range=range(1, 11)):
         """
         Performs RFM-based customer segmentation using KMeans.
         Now accepts cleaned_df as a parameter.
@@ -99,10 +104,12 @@ class MachineLearningCalculations:
             cache_key = f"ml_segmentation:{df_hash}"
             cached_result = cache.get(cache_key)
             if cached_result is not None:
-                logger.info(f"✅ ML Segmentation Cache HIT (hash: {df_hash[:8]})")
+                logger.info(f"✅ ML Segmentation Cache HIT (hash: {
+                    df_hash[:8]})")
                 return cached_result
 
-        logger.info(f"🔄 ML Segmentation Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
+        logger.info(f"🔄 ML Segmentation Cache MISS (hash: {
+            df_hash[:8] if df_hash else 'N/A'})")
         start_time = time.time()
         try:
             df = cleaned_df.copy()
@@ -123,21 +130,27 @@ class MachineLearningCalculations:
             wcss = []
             for k in k_range:
                 p = Pipeline(
-                    [('scaler', StandardScaler()), ('kmeans', KMeans(n_clusters=k, random_state=42, n_init=10))])
+                    [('scaler', StandardScaler()),
+                     ('kmeans', KMeans(
+                         n_clusters=k, random_state=42, n_init=10))])
                 p.fit(X)
                 wcss.append(p.named_steps['kmeans'].inertia_)
 
-            kl = KneeLocator(k_range, wcss, curve='convex', direction='decreasing')
+            kl = KneeLocator(
+                k_range, wcss, curve='convex', direction='decreasing')
             best_k = kl.elbow or 3
 
             # Final Clustering
             final_pipeline = Pipeline([
                 ('scaler', StandardScaler()),
-                ('kmeans', KMeans(n_clusters=best_k, random_state=42, n_init=10))
+                ('kmeans', KMeans(n_clusters=best_k,
+                                  random_state=42,
+                                  n_init=10))
             ])
             rfm['Segment'] = final_pipeline.fit_predict(X)
 
-            summary_df = rfm.groupby('Segment')[['Recency', 'Frequency', 'Monetary']].mean()
+            summary_df = rfm.groupby('Segment')[
+                ['Recency', 'Frequency', 'Monetary']].mean()
             summary_df['CustomerCount'] = rfm['Segment'].value_counts()
             summary_dict = summary_df.round(2).to_dict(orient='index')
 
@@ -163,10 +176,14 @@ class MachineLearningCalculations:
             cache.set(cache_key, result, timeout=600)  # 10 minutes
             logger.info(f"💾 ML Segmentation Cached (hash: {df_hash[:8]})")
 
-        logger.info(f"Time taken in customer segmentation: {(time.time() - start_time):.4f}")
+        logger.info(f"Time taken in customer segmentation: {
+                (time.time() - start_time):.4f}")
         return result
 
-    def ml_customer_lifetime_value_func(self, cleaned_df, df_hash=None, use_cache=True):
+    def ml_customer_lifetime_value_func(self,
+                                        cleaned_df,
+                                        df_hash=None,
+                                        use_cache=True):
         """
         Calculates CLV using Regression.
         Now accepts cleaned_df as a parameter.
@@ -181,7 +198,8 @@ class MachineLearningCalculations:
                 logger.info(f"✅ ML CLV Cache HIT (hash: {df_hash[:8]})")
                 return cached_result
 
-        logger.info(f"🔄 ML CLV Cache MISS (hash: {df_hash[:8] if df_hash else 'N/A'})")
+        logger.info(f"🔄 ML CLV Cache MISS (hash: {
+            df_hash[:8] if df_hash else 'N/A'})")
         start_time = time.time()
         try:
             df = cleaned_df.copy()
@@ -195,12 +213,19 @@ class MachineLearningCalculations:
                 'Date': [lambda x: (x.max() - x.min()).days, 'count']
             }).reset_index()
 
-            customer_df.columns = ['CustomerID', 'Frequency', 'Monetary', 'AvgQuantity', 'Age', 'TxCount']
+            customer_df.columns = [
+                'CustomerID',
+                'Frequency',
+                'Monetary',
+                'AvgQuantity',
+                'Age',
+                'TxCount']
 
             X = customer_df[['Age', 'Frequency', 'AvgQuantity']]
             y = customer_df['Monetary']
 
-            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+            X_train, X_test, y_train, y_test = train_test_split(
+                X, y, test_size=0.33, random_state=42)
 
             model = LinearRegression()
             model.fit(X_train, y_train)
@@ -210,7 +235,8 @@ class MachineLearningCalculations:
 
             customer_df['CLV_Predicted'] = model.predict(X).round(2)
 
-            top_customers = customer_df[['CustomerID', 'CLV_Predicted']].sort_values(
+            top_customers = customer_df[
+                ['CustomerID', 'CLV_Predicted']].sort_values(
                 by='CLV_Predicted', ascending=False
             ).head(10).to_dict(orient='records')
 
@@ -231,5 +257,6 @@ class MachineLearningCalculations:
             cache.set(cache_key, result, timeout=600)  # 10 minutes
             logger.info(f"💾 ML CLV Cached (hash: {df_hash[:8]})")
 
-        logger.info(f"Time taken to find customer lifetime value: {(time.time() - start_time):.4f}")
+        logger.info(f"Time taken to find customer lifetime value: {
+            (time.time() - start_time):.4f}")
         return result

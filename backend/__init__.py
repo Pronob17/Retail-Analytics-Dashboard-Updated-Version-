@@ -1,15 +1,21 @@
-# Importing os library to create automated directory path as hardcoding will lead to errors.
+# Importing os library to create automated directory path as hardcoding will
+# lead to errors.
 import os
 
-# Importing the Flask application object whose instance acts as the central object environment,
-# jsonify is used to create mime-type application/json for the frontend to work on as it is returned as response.
+# Importing the Flask application object whose instance acts as the central
+# object environment,
+# jsonify is used to create mime-type application/json for the frontend to work
+# on as it is returned as response.
 from flask import Flask, jsonify
 
-# From the config.py file Config class is selected as it sets the configurations and gets the key-value pairs from the
+# From the config.py file Config class is selected as it sets the
+# configurations and gets the key-value pairs from the
 # .env.dev file.
 from .config import Config
-# All the extensions are stored in extensions package and are being imported here for lazy loading, luckily all the
-# extensions comes with init_app() function that is used to connect the extensions object to the application object.
+# All the extensions are stored in extensions package and are being imported
+# here for lazy loading, luckily all the
+# extensions comes with init_app() function that is used to connect the
+# extensions object to the application object.
 from .extensions import (
     db,
     jwt,
@@ -23,7 +29,8 @@ from .extensions import (
     cache
 
 )
-# From the core package we have imported the blueprints to be registered here and hence register the operations to the
+# From the core package we have imported the blueprints to be registered here
+# and hence register the operations to the
 # 'app' Flask application object.
 from .core import (
     auth_bp,
@@ -32,76 +39,97 @@ from .core import (
 )
 
 
-# This is the application factory method where the create_app() function is created for lazy loading, and the Flask when
-# run automatically looks for this create_app() function. We can create multiple instances, say, one for testing the
+# This is the application factory method where the create_app() function
+# is created for lazy loading, and the Flask when
+# run automatically looks for this create_app() function. We can create
+# multiple instances, say, one for testing the
 # app and another for the real usage.
 def create_app(test_config=None):
     """
         The Application Factory: The central 'engine room' of the project.
 
         This pattern is chosen over a global 'app' object to ensure:
-        1. Modular Testing: We can inject 'test_config' to run unit tests without
+        1. Modular Testing: We can inject 'test_config' to run unit tests
+            without
            touching the actual 'backend.sqlite' database.
         2. Scalability: It prevents 'Circular Imports' by allowing extensions
-           (like DB and JWT) to be defined in separate files and 'attached' later.
-        3. Environment Isolation: It handles the transition between local development
-           on Linux Mint and the eventual 2027 production deployment.
+           (like DB and JWT) to be defined in separate files and 'attached'
+            later.
+        3. Environment Isolation: It handles the transition between local
+            development on Linux Mint and the eventual 2027 production
+            deployment.
 
         :return: Flask Application Object
         """
-    # The WSGI application object is being created here that acts as the central registry.
+    # The WSGI application object is being created here that acts as the
+    # central registry.
     app = Flask(__name__, instance_relative_config=False)
 
-    # Data from the config.py file is added here, that configures the various parameters for security, database url etc.
-    # First it checks if there is any test_config file, if not then the main config.py is used.
+    # Data from the config.py file is added here, that configures the various
+    # parameters for security, database url etc.
+    # First it checks if there is any test_config file, if not then the main
+    # config.py is used.
     if test_config is None:
         app.config.from_object(Config)
     else:
         app.config.from_mapping(test_config)
 
-    # Here, if the instance directory is not present, os library creates it and if there is, we are simply moving on.
+    # Here, if the instance directory is not present, os library creates it
+    # and if there is, we are simply moving on.
     try:
         os.makedirs(app.instance_path)
     except OSError:
         pass
 
     # ── CORS – allow frontend origins (update for production) ──
-    # The flask extension for handling Cross Origin Resource Sharing (CORS) is initialized here by passing it
+    # The flask extension for handling Cross Origin Resource Sharing (CORS)
+    # is initialized here by passing it
     # app object.
     """
-    NOTE: cors will not be required for my future cases in production as we will be using docker and nginx and from the same origin.
+    NOTE: cors will not be required for my future cases in production as we
+            will be using docker and nginx and from the same origin.
     """
     cors.init_app(
         app=app,
         resources={
             r"/*": {
-                # This regex automatically matches localhost or your local 192.168.1.x subnet on ANY port
+                # This regex automatically matches localhost or your
+                # local 192.168.1.x subnet on ANY port
                 "origins": r"http://(localhost|192\.168\.1\.\d+)(:\d+)?"
             }
         }
     )
 
     # ── JWTManager - Registers the jwt object to the app instance
-    # This callback is the "Identity Bridge" between the stateless JWT and the stateful Database.
-    # It allows Flask-JWT-Extended to automatically populate the 'current_user' object.
+    # This callback is the "Identity Bridge" between the stateless JWT
+    # and the stateful Database.
+    # It allows Flask-JWT-Extended to automatically populate
+    # the 'current_user' object.
     jwt.init_app(app)
+
     @jwt.user_lookup_loader
     def user_lookup_callback(_jwt_header, jwt_data):
         """
-                Automatically converts the 'sub' (subject) claim from a decoded JWT into a SQLAlchemy User object.
+                Automatically converts the 'sub' (subject) claim from a decoded
+                JWT into a SQLAlchemy User object.
 
                 Logic Flow:
                 1. Decodes the incoming 'Authorization: Bearer <token>' header.
-                2. Extracts the 'sub' field (which we set as the User.id during login).
-                3. Attempts to query the database using SQLAlchemy's Identity Map.
-                4. If found, the User object is attached to the request context.
-                   This enables the use of `current_user` in any @jwt_required() route.
+                2. Extracts the 'sub' field (which we set as the User.id
+                    during login).
+                3. Attempts to query the database using SQLAlchemy's
+                    Identity Map.
+                4. If found, the User object is attached to the request
+                    context.
+                   This enables the use of `current_user` in any
+                    @jwt_required() route.
                 """
         # identity represents the 'sub' claim in the JWT payload.
         identity = jwt_data['sub']
         try:
             # We cast to int() because JWT claims are often stored as strings;
-            # User.query.get() is an O(1) operation if the user is already in the session.
+            # User.query.get() is an O(1) operation if the user is already
+            # in the session.
             return db.session.get(User, int(identity))
         except (ValueError, TypeError):
             # If the ID is malformed or the user was deleted from the DB,
@@ -111,16 +139,19 @@ def create_app(test_config=None):
     # Initializing cache
     cache.init_app(app)
 
-    # Initializing the db database and connecting the database here to 'app' object.
+    # Initializing the db database and connecting the database here to
+    # 'app' object.
     db.init_app(app)
 
-    # Initializing the migrate instance and connecting the migrate object to 'app' object.
+    # Initializing the migrate instance and connecting the migrate object to
+    # 'app' object.
     migrate.init_app(app, db)
 
     # Initializing the mail password recovery service.
     mail.init_app(app)
 
-    # Registering authorization, posts and calculation blueprint to 'app' instance object.
+    # Registering authorization, posts and calculation blueprint to 'app'
+    # instance object.
     app.register_blueprint(auth_bp, url_prefix='/api/authentications')
     app.register_blueprint(post_bp, url_prefix='/api/posts')
     app.register_blueprint(calc_bp, url_prefix='/api/calculations')
@@ -136,7 +167,8 @@ def create_app(test_config=None):
     # This prevents it from falling back to the 'localhost' default
     if app.config.get("RATELIMIT_STORAGE_URI"):
         limiter.storage_uri = app.config.get("RATELIMIT_STORAGE_URI")
-    # Initializing the limiter instance and connecting the limiter object to 'app' object atlast.
+    # Initializing the limiter instance and connecting the limiter object to
+    # 'app' object atlast.
     limiter.init_app(app)
 
     # Log Successful app startup
@@ -149,12 +181,16 @@ def create_app(test_config=None):
     # =========================================================================
     # At this point, the 'app' object has undergone its full lifecycle:
     # 1. Initialization: The WSGI kernel was birthed via Flask(__name__).
-    # 2. Configuration: Environmental variables and .env.dev secrets were injected.
-    # 3. Extension Attachment: DB, JWT, and CORS were 'lazy-loaded' onto the app.
-    # 4. Routing: Blueprints (Auth, Posts, Calc) were registered to the URL map.
+    # 2. Configuration: Environmental variables and .env.dev secrets were
+    #       injected.
+    # 3. Extension Attachment: DB, JWT, and CORS were 'lazy-loaded'
+    #       onto the app.
+    # 4. Routing: Blueprints (Auth, Posts, Calc) were registered
+    #       to the URL map.
     #
     # The factory now returns this fully-equipped 'app' object to the caller
-    # (usually the 'run.py' entry point or a WSGI server like Gunicorn/Waitress),
+    # (usually the 'run.py' entry point or a WSGI server like
+    #   Gunicorn/Waitress),
     # ready to begin listening for incoming HTTP traffic.
 
     @app.route('/test-error')

@@ -1,14 +1,16 @@
 # NOTE: Need to blacklist the tokens.
 
 from flask import (
-    # A Blueprint is a "plug-and-play" module that records routes and logic in a dormant state so they can be bolted
-    # onto the main application later.
+    # A Blueprint is a "plug-and-play" module that records routes
+    # and logic in a dormant state so they can be bolted onto
+    # the main application later.
     Blueprint,
-    # The request object is a thread-safe "work order" that holds all the data (headers, form data, JSON) for a
-    # single specific incoming HTTP call.
+    # The request object is a thread-safe "work order" that holds all the data
+    #  (headers, form data, JSON) for asingle specific incoming HTTP call.
     request,
-    # The jsonify() function is a utility that converts Python dictionaries or lists into a JSON-formatted string
-    # and wraps them in a Response object with the correct application/json header.
+    # The jsonify() function is a utility that converts Python dictionaries
+    # or lists into a JSON-formatted string and wraps them in a Response object
+    #  with the correct application/json header.
     jsonify,
     # The url mapper.
     url_for,
@@ -17,34 +19,45 @@ from flask import (
 )
 
 from flask_jwt_extended import (
-    # Generates a short-lived "entry pass" (usually 15 mins) that identifies the user to the server.
+    # Generates a short-lived "entry pass" (usually 15 mins) that
+    # identifies the user to the server.
     create_access_token,
-    # Generates a long-lived "master key" (usually 30 days) used solely to get a new entry pass when it expires.
+    # Generates a long-lived "master key" (usually 30 days) used solely to
+    # get a new entry pass when it expires.
     create_refresh_token,
-    # A "security guard" decorator that blocks a route unless a valid, unexpired token is found in the request.
+    # A "security guard" decorator that blocks a route unless a valid,
+    # unexpired token is found in the request.
     jwt_required,
-    # A global variable that automatically fetches and holds the User object from the database for the person
+    # A global variable that automatically fetches and holds the User object
+    # from the database for the person
     # currently logged in.
     current_user,
-    # Wraps the access token in a secure, HttpOnly cookie so the browser handles it automatically.
+    # Wraps the access token in a secure, HttpOnly cookie so the browser
+    # handles it automatically.
     set_access_cookies,
-    # Wraps the refresh token in its own secure cookie, keeping it separate from the access token for safety.
+    # Wraps the refresh token in its own secure cookie, keeping it separate
+    # from the access token for safety.
     set_refresh_cookies,
-    # Tells the browser to delete the cookies, effectively "locking the door" and logging the user out.
+    # Tells the browser to delete the cookies, effectively "locking the door"
+    # and logging the user out.
     unset_jwt_cookies,
-    # A tool to extract just the User ID (or "sub" claim) from the current token without hitting the database.
+    # A tool to extract just the User ID (or "sub" claim) from the current
+    # token without hitting the database.
     get_jwt_identity
 )
 
 from argon2 import (
-    # The "industrial-grade forging press" that turns a plain-text password into a mathematically unique,
+    # The "industrial-grade forging press" that turns a plain-text password
+    # into a mathematically unique,
     # un-crackable hash string using memory-hard computation.
     PasswordHasher,
     # A set of "alarm triggers" that catch specific mechanical failures,
-    # such as trying to verify a password against a hash that was tampered with or formatted incorrectly.
+    # such as trying to verify a password against a hash that was tampered with
+    # or formatted incorrectly.
     exceptions
 )
-# A "structural integrity report" triggered when incoming data fails to meet your defined specs
+# A "structural integrity report" triggered when incoming data fails to meet
+# your defined specs
 # (e.g., a string was sent where an integer was expected).
 from pydantic import ValidationError
 
@@ -66,14 +79,6 @@ from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 from flask_mail import Message
 import os
 
-# Secure Token Serializer - Better to initialize with app context
-def get_password_serializer():
-    """Helper to get serializer using current app config"""
-    secret_key = current_app.config.get('SECRET_KEY') or os.getenv('SECRET_KEY')
-    if not secret_key:
-        raise RuntimeError("SECRET_KEY not found in config or environment")
-    return URLSafeTimedSerializer(secret_key)
-
 # Setting up the logging in auth file
 import logging
 logger = logging.getLogger(__name__)
@@ -89,6 +94,15 @@ ph = PasswordHasher(
     hash_len=32,
     salt_len=16
 )
+
+
+# Secure Token Serializer - Better to initialize with app context
+def get_password_serializer():
+    """Helper to get serializer using current app config"""
+    secret_key = current_app.config.get('SECRET_KEY') or os.getenv('SECRET_KEY')
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY not found in config or environment")
+    return URLSafeTimedSerializer(secret_key)
 
 
 # For unauthorized accessors:
@@ -113,7 +127,8 @@ def register():
     --------------------------------------
     1. DATA INTAKE:
        - request.get_json() extracts the payload from the HTTP body.
-       - The 'or {}' ensures the logic doesn't crash if the request body is empty.
+       - The 'or {}' ensures the logic doesn't crash if the
+            request body is empty.
 
     2. QUALITY CONTROL (PYDANTIC):
        - AuthPydantic(**data) maps the raw dictionary into a strict schema.
@@ -149,7 +164,8 @@ def register():
             topic='warning',
             message=f"Registration validation failed: {e.errors()}"
         )
-        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
+        return jsonify(
+            {"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
     password = auth_data.password
@@ -186,7 +202,8 @@ def register():
         return jsonify({"message": "User created", "username": username}), 201
 
     except Exception as e:
-        logger.error("Unexpected error during user registration", exc_info=True)
+        logger.error(
+            "Unexpected error during user registration", exc_info=True)
         send_ntfy(
             topic='error',
             message="Unexpected error during user registration"
@@ -218,13 +235,15 @@ def login():
 
     4. TOKEN GENERATION (JWT):
        - create_access_token() creates a short-lived credential for API access.
-       - create_refresh_token() creates a long-lived key for background session renewal.
+       - create_refresh_token() creates a long-lived key for background
+            session renewal.
 
     5. SECURE ENVELOPE ASSEMBLY (HttpOnly Cookies):
        - A JSON response object is initialized.
        - set_access_cookies() and set_refresh_cookies() inject the tokens into
          secure, HttpOnly, SameSite cookies.
-       - This keeps the tokens invisible to frontend JavaScript, preventing XSS theft.
+       - This keeps the tokens invisible to frontend JavaScript,
+            preventing XSS theft.
 
     :return: 'response' JSON object (with embedded secure cookies)
     """
@@ -239,7 +258,8 @@ def login():
             topic='error',
             message=f"Login validation failed: {e.errors()}"
         )
-        return jsonify({"error": "Validation Failed", "details": e.errors()}), 400
+        return jsonify(
+            {"error": "Validation Failed", "details": e.errors()}), 400
 
     username = auth_data.username
     password = auth_data.password
@@ -267,7 +287,7 @@ def login():
     try:
         ph.verify(user.password, password)
         logger.info("Password verification successful")
-        logger.info(f"User logged in successfully (ID: {user.id})")  # ID is fine (not personal)
+        logger.info(f"User logged in successfully (ID: {user.id})")
     except exceptions.VerifyMismatchError:
         logger.warning("Login failed: incorrect password")
         send_ntfy(
@@ -330,7 +350,9 @@ def logout():
 
     :return: 'response' JSON object (with 'Clear-Cookie' headers)
     """
-    logger.info("Logout request received for user ID: %s", current_user.id if current_user else "Unknown")
+    logger.info(
+        "Logout request received for user ID: %s",
+        current_user.id if current_user else "Unknown")
 
     resp = jsonify({
         "message": "Logged out successfully."
@@ -423,7 +445,8 @@ def refresh_token():
     resp = jsonify({"message": "Access token refreshed"})
     set_access_cookies(resp, new_access_token)
 
-    logger.info("Access token refreshed successfully for user ID: %s", identity)
+    logger.info(
+        "Access token refreshed successfully for user ID: %s", identity)
     return resp, 200
 
 
@@ -451,7 +474,8 @@ def forgot_password():
         try:
             serializer = get_password_serializer()
             token = serializer.dumps(user.email, salt='password-reset')
-            reset_url = url_for('auth.reset_password', token=token, _external=True)
+            reset_url = url_for(
+                'auth.reset_password', token=token, _external=True)
 
             msg = Message(
                 subject="Reset Your RAD Password",
@@ -474,7 +498,8 @@ If you didn't make this request, please ignore this email."""
 
     # Always same message for security
     return jsonify({
-        "message": "If an account with that email exists, a password reset link has been sent."
+        "message": """If an account with that email exists,
+                        a password reset link has been sent."""
     }), 200
 
 
@@ -521,7 +546,7 @@ def reset_password(token):
 
     try:
         # Use consistent hashing method (match your register route)
-        user.password = ph.hash(validated.new_password)  # ← Changed to direct ph.hash()
+        user.password = ph.hash(validated.new_password)
         db.session.commit()
         logger.info(f"Password reset successful for user ID: {user.id}")
 

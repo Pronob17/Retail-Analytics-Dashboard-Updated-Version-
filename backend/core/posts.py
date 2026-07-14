@@ -11,7 +11,8 @@ from ..extensions import (
 import logging
 logger = logging.getLogger(__name__)
 
-# Initializing the Blueprint with a URL prefix to keep the API structure modular.
+# Initializing the Blueprint with a URL prefix to keep the API
+# structure modular.
 post_bp = Blueprint('posts', __name__)
 
 
@@ -42,7 +43,8 @@ def create_post():
     Creates a new post and binds it to the authenticated user.
     :return: 'response' JSON object confirming creation
     """
-    logger.info(f'Request to create post received by user: {current_user.username}')
+    logger.info(
+        f'Request to create post received by user: {current_user.username}')
     data = request.get_json() or {}
     title = data.get('title')
     body = data.get('body')
@@ -95,7 +97,8 @@ def update_post(post_id):
     Performs a partial update on a post after verifying authorship.
     :return: 'response' JSON object with updated fields
     """
-    logger.info(f'Request to update post received by user: {current_user.username} on post: {post_id}')
+    logger.info(f'''Request to update post received by user:
+                    {current_user.username} on post: {post_id}''')
     post = Post.query.get_or_404(post_id)
 
     # Security check: only the author can modify the post
@@ -145,7 +148,8 @@ def update_post(post_id):
         "post_id": post.id,
         "title": post.title,
         "body": post.body[:120] + "..." if len(post.body) > 120 else post.body,
-        "updated_at": post.created.isoformat()   # note: created, not updated – unless you add updated_at column
+        # note: created, not updated – unless you add updated_at column
+        "updated_at": post.created.isoformat()
     }), 200
 
 
@@ -184,7 +188,9 @@ def get_my_posts():
     :return: 'response' JSON list of personal posts
     """
     # Filter by author_id == current_user.id
-    posts = Post.query.filter_by(author_id=current_user.id).order_by(Post.created.desc()).all()
+    posts = Post.query.filter_by(
+        author_id=current_user.id
+        ).order_by(Post.created.desc()).all()
 
     return jsonify([{
         "id": p.id,
